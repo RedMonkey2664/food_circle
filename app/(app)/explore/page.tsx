@@ -229,6 +229,7 @@ function Loved({ places }: { places: RecommendedPlace[] }) {
   );
 }
 
+// Results: phones get a list, tablets two columns, desktops a Pinterest-style masonry wall.
 async function Results({ city, f }: { city: string; f: ExploreFilters }) {
   const near = await readNear();
   const [page, loved] = await Promise.all([
@@ -257,9 +258,9 @@ async function Results({ city, f }: { city: string; f: ExploreFilters }) {
             </Link>
           </div>
         ) : (
-          <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:block lg:columns-3 lg:gap-4 xl:columns-4">
             {page.places.map((p, i) => (
-              <li key={p.id}>
+              <li key={p.id} className="lg:mb-4 lg:break-inside-avoid">
                 <ExploreCard place={p} verdicts={byId.get(p.id)} priority={i < 2} />
               </li>
             ))}

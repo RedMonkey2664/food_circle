@@ -35,6 +35,16 @@ export function ProfileGrid({ visits, own }: { visits: VerdictCardData[]; own: b
               ) : (
                 <Poster verdict={v.verdict} placeName={v.place.name} size="tile" />
               )}
+              {/* Mouse screens: hovering shows the verdict big, like Instagram's web grid. */}
+              <span
+                aria-hidden
+                className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[#141210]/55 text-white opacity-0 transition-opacity duration-(--dur-quick) group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <span className="rounded-[8px] border-2 border-white px-2 py-0.5 text-sm font-black tracking-[0.12em] uppercase">
+                  {VERDICT_LABEL[v.verdict]}
+                </span>
+                {v.place.areaName ? <span className="text-xs">{v.place.areaName}</span> : null}
+              </span>
               <span
                 aria-hidden
                 className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-semibold text-white"

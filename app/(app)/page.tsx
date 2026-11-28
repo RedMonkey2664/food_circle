@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Logo } from '@/components/brand/Logo';
+import { FeedKeys } from '@/components/desk/FeedKeys';
 import { FeedPost } from '@/components/feed/FeedPost';
 import { Stories } from '@/components/feed/Stories';
 import { CompanionPrompts } from '@/components/home/CompanionPrompts';
@@ -195,7 +196,8 @@ function TopBar() {
 
 export default function HomePage(props: PageProps<'/'>) {
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10">
+    <div className="lg:grid lg:grid-cols-[minmax(0,600px)_300px] lg:items-start lg:justify-center lg:gap-12">
+      <FeedKeys />
       <main className="min-w-0">
         <TopBar />
         <Suspense
@@ -219,7 +221,10 @@ export default function HomePage(props: PageProps<'/'>) {
         </Suspense>
         <Footer className="mt-10" />
       </main>
-      <aside className="sticky top-8 hidden lg:block">
+      <aside className="sticky top-8 hidden space-y-4 lg:block">
+        <p className="border-line text-muted rounded-[var(--radius-card)] border border-dashed px-4 py-3 text-sm">
+          {copy.desk.hint}
+        </p>
         <Suspense
           fallback={
             <div

@@ -35,8 +35,11 @@ export function FeedPost({ data }: { data: VerdictCardData }) {
   return (
     <article
       data-reveal=""
+      data-post=""
+      tabIndex={-1}
+      aria-label={`${author.displayName}, ${place.name}`}
       className={cn(
-        'md:bg-surface -mx-4 bg-[var(--c-bg)] md:mx-0 md:overflow-hidden md:rounded-[var(--radius-card)] md:border',
+        'sk-post md:bg-surface -mx-4 bg-[var(--c-bg)] outline-none md:mx-0 md:overflow-hidden md:rounded-[var(--radius-card)] md:border',
         data.tier === 'friend' ? 'md:border-primary/30' : 'md:border-line',
       )}
     >
@@ -101,6 +104,7 @@ export function FeedPost({ data }: { data: VerdictCardData }) {
         </Link>
         <Link
           href={`/place/${place.id}`}
+          data-open-place=""
           className="text-primary ml-auto px-2 py-2 text-sm font-semibold"
         >
           {t.openPlace} →

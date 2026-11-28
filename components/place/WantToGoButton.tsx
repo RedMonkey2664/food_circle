@@ -42,6 +42,7 @@ export function WantToGoButton({
         onClick={toggle}
         aria-pressed={saved}
         aria-label={saved ? t.saved : t.wantToGo}
+        data-save=""
         disabled={pending}
         className={cn(
           'flex size-11 items-center justify-center rounded-full text-[26px] leading-none transition-transform duration-(--dur-tap) active:scale-90',

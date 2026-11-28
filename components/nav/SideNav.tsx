@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleOpenLink } from '@/components/motion/CircleLink';
+import { OPEN_COMMAND_BAR } from '@/components/desk/CommandBar';
 import { NavPill } from '@/components/motion/NavPill';
 import {
   BookIcon,
@@ -126,6 +127,24 @@ function SideNavView({ pathname }: { pathname: string | null }) {
         <PlusIcon size={22} strokeWidth={2.5} />
         <span className="hidden font-semibold lg:inline">{copy.nav.log}</span>
       </CircleOpenLink>
+
+      {/* Search anything (Ctrl+K). */}
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_BAR))}
+        aria-label={`${copy.desk.searchButton} (Ctrl K)`}
+        className="border-line text-muted hover:text-ink hover:border-muted mx-auto mb-4 flex size-12 items-center justify-center rounded-[var(--radius-button)] border transition-colors duration-(--dur-quick) lg:mx-0 lg:h-11 lg:w-full lg:justify-between lg:px-3"
+      >
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="text-lg leading-none">
+            ⌕
+          </span>
+          <span className="hidden text-sm lg:inline">{copy.desk.searchButton}</span>
+        </span>
+        <kbd aria-hidden className="border-line hidden rounded border px-1.5 text-[11px] lg:inline">
+          Ctrl K
+        </kbd>
+      </button>
 
       <ul className="relative flex flex-col gap-1">
         <NavPill pathname={pathname} className="bg-primary-soft rounded-[var(--radius-button)]" />

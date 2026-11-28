@@ -53,11 +53,13 @@ function Cover({
   type,
   src,
   priority,
+  shape,
 }: {
   name: string;
   type: PlaceType;
   src: string | null;
   priority?: boolean;
+  shape: string;
 }) {
   if (src) {
     return (
@@ -68,7 +70,7 @@ function Cover({
         height={360}
         unoptimized
         priority={priority}
-        className="aspect-square h-full w-full object-cover sm:aspect-[4/3] sm:h-auto"
+        className={cn('aspect-square h-full w-full object-cover sm:aspect-[4/3] sm:h-auto', shape)}
       />
     );
   }
@@ -77,6 +79,7 @@ function Cover({
       aria-hidden
       className={cn(
         'relative flex aspect-square h-full w-full items-center justify-center overflow-hidden sm:aspect-[4/3] sm:h-auto',
+        shape,
         PAPER[type],
       )}
       style={{
@@ -96,6 +99,14 @@ function Cover({
     </span>
   );
 }
+
+/** Desktop masonry: each card gets one of a few picture heights, fixed per place. */
+const SHAPES = ['lg:aspect-[4/5]', 'lg:aspect-square', 'lg:aspect-[4/3]', 'lg:aspect-[3/4]'];
+const shapeOf = (id: string) => {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % SHAPES.length;
+};
 
 /** One place in the Explore grid. The whole card links to the place page. */
 export function ExploreCard({
@@ -117,7 +128,13 @@ export function ExploreCard({
       {/* Phones: a compact row with a square thumbnail. Wider: a picture card. */}
       <span className="block w-[104px] shrink-0 overflow-hidden sm:w-auto">
         <span className="block h-full transition-[scale] duration-(--dur-enter) ease-(--ease-out) group-hover:scale-[1.04] sm:h-auto">
-          <Cover name={place.name} type={place.type} src={place.thumbUrl} priority={priority} />
+          <Cover
+            name={place.name}
+            type={place.type}
+            src={place.thumbUrl}
+            priority={priority}
+            shape={SHAPES[shapeOf(place.id)] ?? ''}
+          />
         </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col p-3 sm:p-3.5">

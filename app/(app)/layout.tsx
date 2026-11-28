@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { RouteSettled } from '@/components/motion/RouteSettled';
 import { BackToTop } from '@/components/interactive/BackToTop';
+import { CommandBar } from '@/components/desk/CommandBar';
 import { PullToScoop } from '@/components/interactive/PullToScoop';
 import { Toaster } from '@/components/interactive/Toast';
 import { BottomNav, BottomNavStatic } from '@/components/nav/BottomNav';
@@ -55,6 +56,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       </Suspense>
       <Toaster />
       <BackToTop />
+      <CommandBar />
       <PullToScoop />
     </>
   );
