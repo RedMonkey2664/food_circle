@@ -724,3 +724,44 @@ html[data-vt='close']::view-transition-old(root) {
     var(--c-bg);
   box-shadow: inset 0 -1px 0 rgb(60 25 5 / 0.08);
 }
+
+/* ---------- Instagram-style feed (components/feed) ---------- */
+/* Story ring: a cut-paper gradient in the SKOOP palette; grey once every verdict is seen. */
+.sk-story-ring {
+  background: conic-gradient(
+    from 210deg,
+    var(--c-sun),
+    var(--c-primary),
+    var(--c-pink),
+    var(--c-sun)
+  );
+}
+.sk-story-ring.is-seen {
+  background: var(--c-line);
+}
+/* Viewer opens from the ring like a page lifted off the table; each slide fades in. */
+.sk-story-in {
+  animation: sk-story-in var(--dur-enter) var(--ease-out) both;
+}
+@keyframes sk-story-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 24px;
+  }
+}
+.sk-story-slide {
+  animation: sk-story-slide var(--dur-quick) var(--ease-out) both;
+}
+@keyframes sk-story-slide {
+  from {
+    opacity: 0.2;
+    scale: 1.03;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-story-in,
+  .sk-story-slide {
+    animation: none;
+  }
+}

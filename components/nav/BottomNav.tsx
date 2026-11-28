@@ -3,76 +3,79 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleOpenLink } from '@/components/motion/CircleLink';
-import { BookIcon, CompassIcon, HomeIcon, PersonIcon, PlusIcon } from '@/components/ui/icons';
+import { Avatar } from '@/components/social/Avatar';
+import { BookIcon, HomeIcon, PersonIcon, PlusIcon, SearchIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 
-// Home, Discover, + Log, Diary, Me (Phase 5). Friends is one tap away from Home and Me.
-const items = {
-  home: { href: '/', label: copy.nav.home, Icon: HomeIcon },
-  discover: { href: '/discover', label: copy.nav.discover, Icon: CompassIcon },
-  diary: { href: '/diary', label: copy.nav.diary, Icon: BookIcon },
-  me: { href: '/me', label: copy.nav.me, Icon: PersonIcon },
-} as const;
+// Instagram-style (2026-11-29): Home, Explore, + Log, Diary, your photo. Icons only, each with
+// an accessible name. Discover and Friends live in the Home top bar.
+export type NavMe = { displayName: string; avatarUrl: string | null } | null;
 
 /** Live nav: highlights the current section. Must sit inside <Suspense> (reads the URL). */
-export function BottomNav() {
-  return <BottomNavView pathname={usePathname()} />;
+export function BottomNav({ me = null }: { me?: NavMe }) {
+  return <BottomNavView pathname={usePathname()} me={me} />;
 }
 
 /** Static nav for the prerendered shell (no active state until the URL is known). */
 export function BottomNavStatic() {
-  return <BottomNavView pathname={null} />;
+  return <BottomNavView pathname={null} me={null} />;
 }
 
-/** Grid column (0-4) of the active tab; the Log button sits in column 2. */
-function activeColumn(pathname: string | null): number | null {
-  if (!pathname) return null;
-  if (pathname === '/') return 0;
-  if (pathname.startsWith('/discover')) return 1;
-  if (pathname.startsWith('/diary')) return 3;
-  if (pathname.startsWith('/me') || pathname.startsWith('/u/')) return 4;
-  return null;
-}
+const isExplore = (p: string) =>
+  p.startsWith('/explore') || p.startsWith('/search') || p.startsWith('/discover');
+const isMe = (p: string) => p.startsWith('/me') || p.startsWith('/u/');
 
-function BottomNavView({ pathname }: { pathname: string | null }) {
+function BottomNavView({ pathname, me }: { pathname: string | null; me: NavMe }) {
   // The log screen is a full-screen takeover with its own close button.
   if (pathname?.startsWith('/log')) return null;
-  const col = activeColumn(pathname);
+  const p = pathname ?? '';
   return (
     <nav
       aria-label="Main"
-      className="border-line bg-surface/90 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-24px_rgb(60_25_5/0.5)] backdrop-blur md:hidden"
+      className="border-line fixed inset-x-0 bottom-0 z-20 border-t bg-[var(--c-bg)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
-      <ul className="relative mx-auto grid max-w-[480px] grid-cols-5 items-center px-2">
-        {/* The highlight's place comes from the active column (no measuring), and it glides
-            there with a springy transition. Columns are 1/5 of the padded row. */}
-        <span
-          aria-hidden
-          className="sk-tab-glide pointer-events-none absolute top-0 left-2 flex h-14 w-[calc((100%-1rem)/5)] justify-center"
-          style={{
-            transform: `translateX(${(col ?? 0) * 100}%)`,
-            opacity: col === null ? 0 : 1,
-          }}
-        >
-          <span className="bg-primary-soft mt-[3px] h-8 w-[50px] rounded-full" />
-        </span>
-        <NavItem {...items.home} active={pathname === '/'} />
-        <NavItem {...items.discover} active={!!pathname?.startsWith('/discover')} />
+      <ul className="mx-auto grid h-[52px] max-w-[480px] grid-cols-5 items-center px-2">
+        <NavItem href="/" label={copy.nav.home} Icon={HomeIcon} active={p === '/'} />
+        <NavItem href="/explore" label={copy.nav.explore} Icon={SearchIcon} active={isExplore(p)} />
         <li className="flex justify-center">
           <CircleOpenLink
             href="/log"
             aria-label={copy.nav.log}
-            className="bg-primary text-on-primary relative z-[1] -mt-5 flex size-14 items-center justify-center rounded-full shadow-[0_6px_16px_-6px_rgb(176_20_27/0.55)] transition-transform duration-(--dur-tap) active:scale-[0.94]"
+            className="bg-primary text-on-primary flex h-9 w-12 items-center justify-center rounded-[12px] shadow-[0_3px_0_var(--c-ink)] transition-[translate,box-shadow] duration-(--dur-tap) active:translate-y-[2px] active:shadow-[0_1px_0_var(--c-ink)]"
           >
-            <PlusIcon size={26} strokeWidth={2.5} />
+            <PlusIcon size={22} strokeWidth={2.8} />
           </CircleOpenLink>
         </li>
-        <NavItem {...items.diary} active={!!pathname?.startsWith('/diary')} />
         <NavItem
-          {...items.me}
-          active={!!pathname && (pathname.startsWith('/me') || pathname.startsWith('/u/'))}
+          href="/diary"
+          label={copy.nav.diary}
+          Icon={BookIcon}
+          active={p.startsWith('/diary')}
         />
+        <li className="flex justify-center">
+          <Link
+            href="/me"
+            aria-label={copy.nav.me}
+            aria-current={isMe(p) ? 'page' : undefined}
+            className="flex size-12 items-center justify-center"
+          >
+            {me ? (
+              <span
+                className={cn(
+                  'rounded-full p-[2px] transition-colors duration-(--dur-quick)',
+                  isMe(p) ? 'bg-ink' : 'bg-transparent',
+                )}
+              >
+                <span className="block rounded-full bg-[var(--c-bg)] p-[1px]">
+                  <Avatar name={me.displayName} url={me.avatarUrl} size={26} />
+                </span>
+              </span>
+            ) : (
+              <PersonIcon size={26} strokeWidth={isMe(p) ? 2.6 : 2} />
+            )}
+          </Link>
+        </li>
       </ul>
     </nav>
   );
@@ -93,14 +96,15 @@ function NavItem({
     <li className="flex justify-center">
       <Link
         href={href}
+        aria-label={label}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'relative z-[1] flex min-h-14 min-w-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors duration-(--dur-quick)',
-          active ? 'text-primary' : 'text-muted',
+          'flex size-12 items-center justify-center transition-[color,scale] duration-(--dur-quick) active:scale-90',
+          active ? 'text-ink' : 'text-ink/55',
         )}
       >
-        <Icon size={22} strokeWidth={active ? 2.4 : 2} />
-        {label}
+        <Icon size={26} strokeWidth={active ? 2.7 : 1.9} />
+        {active ? <span className="sr-only">(current)</span> : null}
       </Link>
     </li>
   );

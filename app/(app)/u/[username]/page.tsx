@@ -4,15 +4,15 @@ import { Suspense } from 'react';
 import { Avatar } from '@/components/social/Avatar';
 import { ProfileMenu } from '@/components/social/ProfileMenu';
 import { RelationshipActions } from '@/components/social/RelationshipActions';
-import { Button, buttonClass } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { VerdictCard } from '@/components/verdict/VerdictCard';
+import { ProfileGrid } from '@/components/feed/ProfileGrid';
 import { signOut } from '@/lib/actions/auth';
 import { requireOnboardedUser } from '@/lib/auth';
 import { copy } from '@/lib/copy';
+import { withDetails } from '@/lib/data/details';
 import { profileByUsername, profileStats, recentVisitsBy } from '@/lib/data/profile';
 import { achievements, myProgress } from '@/lib/data/achievements';
-import { AchievementGrid } from '@/components/compete/AchievementGrid';
 import { ProgressCard } from '@/components/compete/ProgressCard';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { NotificationsCard } from '@/components/pwa/NotificationsCard';
@@ -25,15 +25,12 @@ import { relationshipWith } from '@/lib/domain/relationship';
 function Stat({ value, label, href }: { value: number; label: string; href?: string }) {
   const inner = (
     <>
-      <span className="font-display block text-xl font-semibold">{value}</span>
-      <span className="text-muted text-xs">{label}</span>
+      <span className="block text-lg leading-tight font-bold">{value}</span>
+      <span className="text-ink/75 block text-xs">{label}</span>
     </>
   );
   return href ? (
-    <Link
-      href={href}
-      className="hover:bg-primary-soft block rounded-[var(--radius-button)] py-1 text-center"
-    >
+    <Link href={href} className="block rounded-[10px] py-1 text-center">
       {inner}
     </Link>
   ) : (
@@ -53,7 +50,7 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
   const [stats, graph, visits, badges, progress] = await Promise.all([
     profileStats(profile.id),
     myGraph(),
-    recentVisitsBy(profile.id),
+    recentVisitsBy(profile.id, 30).then(withDetails),
     achievements(profile.id),
     isSelf ? myProgress() : Promise.resolve(null),
   ]);
@@ -84,76 +81,63 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
 
   return (
     <>
-      <header className="flex items-start gap-4 pt-2">
-        <Avatar name={profile.displayName} url={profile.avatarUrl} size={72} />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display truncate text-2xl font-semibold">{profile.displayName}</h1>
-          <p className="text-muted truncate text-sm">
-            @{profile.username}
-            {profile.homeArea ? `, ${profile.homeArea}` : ''}
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {progress ? (
-              <span className="bg-ink text-bg rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
-                {copy.achieve.level(progress.level)}
-              </span>
-            ) : null}
-            {rel.friend === 'friends' ? (
-              <span className="bg-primary text-on-primary rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-bold">
-                {t.friendsBadge}
-              </span>
-            ) : null}
-            {stats.matchRate !== null ? (
-              <span className="bg-go-soft text-go rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
-                {t.match(stats.matchRate, stats.sharedPlaces ?? 0)}
-              </span>
-            ) : null}
-            {rel.followsYou ? (
-              <span className="bg-following-bg text-following-fg rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
-                {t.followsYou}
-              </span>
-            ) : null}
-          </div>
+      {/* Instagram-style header: photo, counts, then who they are. */}
+      <header className="flex items-center gap-5 pt-2">
+        <span className="sk-story-ring shrink-0 rounded-full p-[3px]">
+          <span className="block rounded-full bg-[var(--c-bg)] p-[3px]">
+            <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
+          </span>
+        </span>
+        <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
+          <Stat value={stats.placesVisible} label={t.stats.places} />
+          <Stat
+            value={stats.friends}
+            label={t.stats.friends}
+            href={isSelf ? '/friends' : undefined}
+          />
+          <Stat
+            value={stats.followers}
+            label={t.stats.followers}
+            href={isSelf ? `${listBase}/followers` : undefined}
+          />
+          <Stat
+            value={stats.following}
+            label={t.stats.following}
+            href={isSelf ? `${listBase}/following` : undefined}
+          />
         </div>
       </header>
 
-      {pinned.length ? (
-        <ul className="mt-3 flex flex-wrap gap-2" aria-label={copy.achieve.showcase}>
-          {pinned.map((b) => (
-            <li
-              key={b.slug}
-              title={b.description}
-              className="border-primary/30 bg-primary-soft inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold"
-            >
-              <span aria-hidden className="text-base">
-                {b.icon}
-              </span>
-              {b.name}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {profile.bio ? <p className="mt-3 whitespace-pre-wrap">{profile.bio}</p> : null}
-
-      <div className="border-line bg-surface mt-4 grid grid-cols-5 rounded-[var(--radius-card)] border">
-        <Stat value={stats.placesVisible} label={t.stats.places} />
-        <Stat value={stats.areasVisible} label={t.stats.areas} />
-        <Stat
-          value={stats.friends}
-          label={t.stats.friends}
-          href={isSelf ? '/friends' : undefined}
-        />
-        <Stat
-          value={stats.followers}
-          label={t.stats.followers}
-          href={isSelf ? `${listBase}/followers` : undefined}
-        />
-        <Stat
-          value={stats.following}
-          label={t.stats.following}
-          href={isSelf ? `${listBase}/following` : undefined}
-        />
+      <div className="mt-3">
+        <h1 className="font-display text-xl leading-tight font-semibold">{profile.displayName}</h1>
+        <p className="text-muted text-sm">
+          @{profile.username}
+          {profile.homeArea ? `, ${profile.homeArea}` : ''}
+          {stats.areasVisible ? ` · ${stats.areasVisible} ${t.stats.areas}` : ''}
+        </p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {progress ? (
+            <span className="bg-ink text-bg rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
+              {copy.achieve.level(progress.level)}
+            </span>
+          ) : null}
+          {rel.friend === 'friends' ? (
+            <span className="bg-primary text-on-primary rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-bold">
+              {t.friendsBadge}
+            </span>
+          ) : null}
+          {stats.matchRate !== null ? (
+            <span className="bg-go-soft text-go rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
+              {t.match(stats.matchRate, stats.sharedPlaces ?? 0)}
+            </span>
+          ) : null}
+          {rel.followsYou ? (
+            <span className="bg-following-bg text-following-fg rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold">
+              {t.followsYou}
+            </span>
+          ) : null}
+        </div>
+        {profile.bio ? <p className="mt-2 text-[15px] whitespace-pre-wrap">{profile.bio}</p> : null}
       </div>
 
       <div className="mt-4 flex items-start gap-2">
@@ -161,15 +145,16 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
           <>
             <Link
               href="/friends"
-              className={buttonClass({ variant: 'secondary', className: 'flex-1' })}
+              className="bg-line/70 hover:bg-line flex min-h-11 flex-1 items-center justify-center rounded-[10px] text-sm font-semibold"
             >
               {copy.friends.title}
             </Link>
-            <form action={signOut}>
-              <Button type="submit" variant="ghost">
-                {copy.auth.signOut}
-              </Button>
-            </form>
+            <Link
+              href="/achievements"
+              className="bg-line/70 hover:bg-line flex min-h-11 flex-1 items-center justify-center rounded-[10px] text-sm font-semibold"
+            >
+              {copy.achieve.title}
+            </Link>
           </>
         ) : (
           <>
@@ -186,69 +171,85 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
         )}
       </div>
 
+      {/* Badges as Instagram-style highlights: pinned ones first. */}
+      {earned.length ? (
+        <ul
+          aria-label={copy.achieve.title}
+          className="-mx-4 mt-5 flex [scrollbar-width:none] gap-4 overflow-x-auto px-4 pb-1"
+        >
+          {[...pinned, ...earned.filter((b) => b.showcased === null)].slice(0, 12).map((b) => (
+            <li key={b.slug} className="w-[68px] shrink-0 text-center" title={b.description}>
+              <span className="border-line bg-surface mx-auto flex size-[62px] items-center justify-center rounded-full border-2 text-[28px]">
+                <span aria-hidden>{b.icon}</span>
+              </span>
+              <span className="mt-1 block truncate text-xs">{b.name}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {progress ? (
-        <div className="mt-4 space-y-3">
+        <div className="mt-5">
           <ProgressCard progress={progress} link={false} />
-          <div className="flex flex-wrap items-center gap-x-5">
-            <Link
-              href="/recap"
-              className="text-primary inline-flex min-h-11 items-center text-sm font-semibold"
-            >
-              🗓️ {copy.recap.open} ›
-            </Link>
-            <ShareButton target={{ kind: 'journey' }} text={copy.share.journeyText} />
-            <Link
-              href="/import"
-              className="text-primary inline-flex min-h-11 items-center text-sm font-semibold"
-            >
-              ⬇ {copy.takeout.entry} ›
-            </Link>
-          </div>
-          <InstallPrompt />
-          {pushKey ? (
-            <NotificationsCard publicKey={pushKey} friendVerdicts={notifyVerdicts} />
-          ) : null}
         </div>
       ) : null}
 
-      <section className="mt-6">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-lg font-semibold">{copy.achieve.title}</h2>
-          {isSelf ? (
-            <Link href="/achievements" className="text-primary text-sm font-semibold">
-              {copy.achieve.seeAll} ›
-            </Link>
-          ) : null}
+      <section className="mt-6" aria-label={t.recent}>
+        <div className="border-line -mx-4 mb-[2px] flex justify-center border-t md:mx-0">
+          <span className="border-ink -mt-px flex min-h-11 items-center gap-1.5 border-t-2 px-4 text-xs font-bold tracking-[0.14em] uppercase">
+            <span aria-hidden>▦</span> {t.grid}
+          </span>
         </div>
-        <div className="mt-2">
-          {earned.length ? (
-            <AchievementGrid items={earned} />
-          ) : (
-            <p className="text-muted text-sm">
-              {isSelf ? copy.achieve.none : copy.achieve.noneOther}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold">{t.recent}</h2>
         {!canSeeEntries ? (
           <div className="mt-3">
             <EmptyState title={t.privateTitle} body={t.privateBody} />
           </div>
         ) : visits.length === 0 ? (
-          <p className="text-muted mt-3">{isSelf ? t.emptySelf : t.emptyOther}</p>
+          <p className="text-muted mt-6 text-center">{isSelf ? t.emptySelf : t.emptyOther}</p>
         ) : (
-          <ul className="mt-3 space-y-2">
-            {visits.map((v) => (
-              <li key={v.visitId}>
-                <VerdictCard data={isSelf ? v : { ...v, ownVisibility: undefined }} />
-              </li>
-            ))}
-          </ul>
+          <ProfileGrid visits={visits} own={isSelf} />
         )}
       </section>
+
+      {isSelf ? (
+        <details className="group border-line mt-8 rounded-[var(--radius-card)] border px-4">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+            {t.more}
+            <span
+              aria-hidden
+              className="transition-transform duration-(--dur-quick) group-open:rotate-180"
+            >
+              ⌄
+            </span>
+          </summary>
+          <div className="space-y-3 pb-4">
+            <div className="flex flex-wrap items-center gap-x-5">
+              <Link
+                href="/recap"
+                className="text-primary inline-flex min-h-11 items-center text-sm font-semibold"
+              >
+                🗓️ {copy.recap.open} ›
+              </Link>
+              <ShareButton target={{ kind: 'journey' }} text={copy.share.journeyText} />
+              <Link
+                href="/import"
+                className="text-primary inline-flex min-h-11 items-center text-sm font-semibold"
+              >
+                ⬇ {copy.takeout.entry} ›
+              </Link>
+            </div>
+            <InstallPrompt />
+            {pushKey ? (
+              <NotificationsCard publicKey={pushKey} friendVerdicts={notifyVerdicts} />
+            ) : null}
+            <form action={signOut}>
+              <Button type="submit" variant="ghost">
+                {copy.auth.signOut}
+              </Button>
+            </form>
+          </div>
+        </details>
+      ) : null}
     </>
   );
 }

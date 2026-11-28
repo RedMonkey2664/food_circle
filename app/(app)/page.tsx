@@ -1,18 +1,22 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { Logo } from '@/components/brand/Logo';
+import { FeedPost } from '@/components/feed/FeedPost';
+import { Stories } from '@/components/feed/Stories';
 import { CompanionPrompts } from '@/components/home/CompanionPrompts';
 import { HomeAside } from '@/components/home/HomeAside';
+import { NavPill } from '@/components/motion/NavPill';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Footer } from '@/components/ui/Footer';
-import { VerdictCard } from '@/components/verdict/VerdictCard';
+import { CompassIcon, UsersIcon } from '@/components/ui/icons';
 import { requireOnboardedUser } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import { homeFeed, type FeedTab } from '@/lib/data/feed';
 import { myGroups, type MyGroup } from '@/lib/data/groups';
-import { Logo } from '@/components/brand/Logo';
-import { NavPill } from '@/components/motion/NavPill';
+import { istDate } from '@/lib/date';
+import { buildStories } from '@/lib/domain/stories';
 
 function tabHref(tab: FeedTab): string {
   if (tab === 'friends') return '/';
@@ -55,7 +59,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchParams'] }) {
   const sp = await searchParams;
   const cursor = typeof sp.cursor === 'string' ? sp.cursor : undefined;
-  await requireOnboardedUser();
+  const me = await requireOnboardedUser();
   const wantGroup = typeof sp.group === 'string' && UUID_RE.test(sp.group) ? sp.group : null;
   const plainTab: FeedTab = sp.tab === 'following' ? 'following' : 'friends';
   // Friends/Following: load the group tabs and the feed in parallel. A group tab must first
@@ -68,8 +72,24 @@ async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchPara
   const page = plainPage ?? (await homeFeed(tab, cursor));
   const t = copy.home;
 
+  // Stories come from the first page of both feeds (only what the viewer may already see).
+  const stories = cursor
+    ? []
+    : buildStories(
+        (
+          await Promise.all([
+            tab === 'friends' ? page : homeFeed('friends'),
+            tab === 'following' ? page : homeFeed('following'),
+          ])
+        ).flatMap((p) => p.items),
+        istDate(new Date()),
+      );
+
   return (
     <>
+      {!cursor ? (
+        <Stories stories={stories} me={{ displayName: me.displayName, avatarUrl: me.avatarUrl }} />
+      ) : null}
       {!cursor ? <CompanionPrompts /> : null}
       <Tabs active={tab} groups={groups} />
       {page.items.length === 0 && !cursor ? (
@@ -112,10 +132,10 @@ async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchPara
           )}
         </div>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-3 space-y-4 md:space-y-5">
           {page.items.map((item) => (
             <li key={item.visitId}>
-              <VerdictCard data={item} />
+              <FeedPost data={item} />
             </li>
           ))}
         </ul>
@@ -131,8 +151,45 @@ async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchPara
         >
           {t.older}
         </Link>
+      ) : page.items.length ? (
+        // An honest end to the feed: no endless scroll of filler.
+        <div className="mt-8 flex flex-col items-center text-center">
+          <span
+            aria-hidden
+            className="border-go text-go flex size-14 items-center justify-center rounded-full border-2 text-2xl"
+          >
+            ✓
+          </span>
+          <p className="font-display mt-3 text-xl font-semibold">{copy.feed.allCaughtUp}</p>
+          <p className="text-muted mt-1 text-sm">{copy.feed.allCaughtUpBody}</p>
+          <Link href="/log" className={buttonClass({ variant: 'secondary', className: 'mt-4' })}>
+            {copy.feed.logSomething}
+          </Link>
+        </div>
       ) : null}
     </>
+  );
+}
+
+/** Phones: an Instagram-style top bar (wordmark left, people and discover right). */
+function TopBar() {
+  const icon =
+    'text-ink flex size-11 items-center justify-center rounded-full transition-transform duration-(--dur-tap) active:scale-90';
+  return (
+    <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between bg-[var(--c-bg)]/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:static md:mx-0 md:bg-transparent md:px-0 md:pt-0 md:backdrop-blur-none">
+      <h1 className="font-display flex items-center gap-2 py-1.5 text-[26px] font-bold tracking-tight md:sr-only">
+        <Logo size={34} />
+        {copy.app.name}
+      </h1>
+      <div className="flex items-center md:hidden">
+        <Link href="/discover" aria-label={copy.nav.discover} className={icon}>
+          <CompassIcon size={25} />
+        </Link>
+        <Link href="/friends" aria-label={copy.friends.title} className={icon}>
+          <UsersIcon size={25} />
+        </Link>
+      </div>
+    </header>
   );
 }
 
@@ -140,33 +197,19 @@ export default function HomePage(props: PageProps<'/'>) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10">
       <main className="min-w-0">
-        <header className="flex items-center justify-between py-2">
-          <h1 className="font-display flex items-center gap-2 text-2xl font-bold tracking-tight md:sr-only">
-            <Logo size={36} />
-            {copy.app.name}
-          </h1>
-          <div className="flex items-center gap-1 md:hidden">
-            <Link
-              href="/search"
-              className={buttonClass({ variant: 'ghost', className: 'text-sm' })}
-            >
-              {copy.nav.search}
-            </Link>
-            <Link
-              href="/friends"
-              className={buttonClass({ variant: 'ghost', className: 'text-sm' })}
-            >
-              {copy.friends.title}
-            </Link>
-          </div>
-        </header>
+        <TopBar />
         <Suspense
           fallback={
-            <div aria-busy="true" className="mt-4 space-y-2">
-              {[0, 1, 2].map((i) => (
+            <div aria-busy="true" className="mt-2 space-y-4">
+              <div className="flex gap-3.5">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="bg-line/60 size-[66px] animate-pulse rounded-full" />
+                ))}
+              </div>
+              {[0, 1].map((i) => (
                 <div
                   key={i}
-                  className="bg-line/60 h-24 animate-pulse rounded-[var(--radius-card)]"
+                  className="bg-line/60 aspect-square animate-pulse rounded-[var(--radius-card)]"
                 />
               ))}
             </div>

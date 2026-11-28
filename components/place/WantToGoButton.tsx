@@ -11,11 +11,14 @@ export function WantToGoButton({
   initialSaved,
   fromVisit,
   compact = false,
+  variant = 'button',
 }: {
   placeId: string;
   initialSaved: boolean;
   fromVisit?: string;
   compact?: boolean;
+  /** 'icon': a bare star for a post's action row (labelled for screen readers). */
+  variant?: 'button' | 'icon';
 }) {
   const [saved, setSaved] = useState(initialSaved);
   const [pending, start] = useTransition();
@@ -30,6 +33,30 @@ export function WantToGoButton({
       const r = await setWantToGo({ placeId, save: next, ...(fromVisit ? { fromVisit } : {}) });
       if (!r.ok) setSaved(!next);
     });
+  }
+
+  if (variant === 'icon') {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={saved}
+        aria-label={saved ? t.saved : t.wantToGo}
+        disabled={pending}
+        className={cn(
+          'flex size-11 items-center justify-center rounded-full text-[26px] leading-none transition-transform duration-(--dur-tap) active:scale-90',
+          saved ? 'text-sun' : 'text-ink',
+        )}
+      >
+        <span
+          aria-hidden
+          key={saved ? 'on' : 'off'}
+          className={cn('inline-block', saved && tapped && 'sk-pop')}
+        >
+          {saved ? '★' : '☆'}
+        </span>
+      </button>
+    );
   }
 
   return (

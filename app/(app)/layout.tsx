@@ -5,13 +5,19 @@ import { PullToScoop } from '@/components/interactive/PullToScoop';
 import { Toaster } from '@/components/interactive/Toast';
 import { BottomNav, BottomNavStatic } from '@/components/nav/BottomNav';
 import { SideNav, SideNavStatic } from '@/components/nav/SideNav';
-import { requireOnboardedUser } from '@/lib/auth';
+import { requireOnboardedUser, requireUser } from '@/lib/auth';
 
 // Session guard. The shell (nav, column) prerenders instantly; the session check streams in
 // behind Suspense (Cache Components). Signed-out users are redirected to /login.
 async function AuthGate({ children }: { children: React.ReactNode }) {
   await requireOnboardedUser();
   return <>{children}</>;
+}
+
+/** The bottom bar with your own photo on the "Me" tab. */
+async function BottomNavWithMe() {
+  const me = await requireUser();
+  return <BottomNav me={{ displayName: me.displayName, avatarUrl: me.avatarUrl }} />;
 }
 
 function ShellSkeleton() {
@@ -42,7 +48,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
         <SideNav />
       </Suspense>
       <Suspense fallback={<BottomNavStatic />}>
-        <BottomNav />
+        <BottomNavWithMe />
       </Suspense>
       <Suspense fallback={null}>
         <RouteSettled />
