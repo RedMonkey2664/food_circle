@@ -14,7 +14,8 @@ import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import type { Story } from '@/lib/domain/stories';
 import { visitAge } from '@/lib/domain/time';
-import { DonutRing } from './DonutRing';
+import type { Ring } from '@/lib/domain/rings';
+import { FoodRing } from './FoodRing';
 import { Poster } from './Poster';
 
 const t = copy.feed;
@@ -65,9 +66,12 @@ function addSeen(visitId: string) {
 export function Stories({
   stories,
   me,
+  rings,
 }: {
   stories: Story[];
-  me: { displayName: string; avatarUrl: string | null };
+  me: { displayName: string; avatarUrl: string | null; ring: Ring };
+  /** Each author's food ring, by user id. */
+  rings: Record<string, Ring>;
 }) {
   const raw = useSyncExternalStore(subscribeSeen, seenRaw, () => '[]');
   const seen = useMemo(() => parseSeen(raw), [raw]);
@@ -91,9 +95,9 @@ export function Stories({
         <li className="shrink-0">
           <Link href="/log" className="flex w-[72px] flex-col items-center gap-1.5">
             <span className="relative">
-              <DonutRing size={58} state="plain" ring={2}>
-                <Avatar name={me.displayName} url={me.avatarUrl} size={58} />
-              </DonutRing>
+              <FoodRing kind={me.ring} size={54}>
+                <Avatar name={me.displayName} url={me.avatarUrl} size={54} />
+              </FoodRing>
               <span className="bg-primary absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border-2 border-[var(--c-bg)] text-white">
                 <PlusIcon size={14} strokeWidth={3} />
               </span>
@@ -114,9 +118,13 @@ export function Stories({
                 aria-label={`${t.openStory(s.author.displayName, s.slides.length)}${done ? `, ${t.seen}` : ''}`}
                 className="flex w-[72px] flex-col items-center gap-1.5"
               >
-                <DonutRing size={54} state={done ? 'eaten' : 'fresh'}>
+                <FoodRing
+                  kind={rings[s.author.id] ?? 'donut'}
+                  size={54}
+                  state={done ? 'eaten' : 'fresh'}
+                >
                   <Avatar name={s.author.displayName} url={s.author.avatarUrl} size={54} />
-                </DonutRing>
+                </FoodRing>
                 <span
                   className={cn(
                     'w-full truncate text-center text-xs',

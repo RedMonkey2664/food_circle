@@ -10,7 +10,8 @@ import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import { OCCASION_LABEL, OCCASIONS, priceLabel, type Occasion } from '@/lib/domain/review';
 import { visitAge } from '@/lib/domain/time';
-import { DonutRing } from './DonutRing';
+import type { Ring } from '@/lib/domain/rings';
+import { FoodRing } from './FoodRing';
 import { PhotoSwipe } from './PhotoSwipe';
 import { Poster } from './Poster';
 
@@ -22,7 +23,7 @@ const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]
  * picture (their photos, or a scrapbook poster), actions, and the caption. Double-tap the
  * picture to save the place. Edge to edge on phones, a card on wider screens.
  */
-export function FeedPost({ data }: { data: VerdictCardData }) {
+export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring?: Ring }) {
   const place = data.place;
   const author = data.author;
   if (!place || !author) return null;
@@ -46,15 +47,16 @@ export function FeedPost({ data }: { data: VerdictCardData }) {
     >
       <header className="flex items-center gap-2.5 px-4 py-2.5">
         <Link href={`/u/${author.username}`} className="shrink-0" aria-label={author.displayName}>
-          <DonutRing
+          {/* Their food ring; friends' is thicker (card weight follows trust). */}
+          <FoodRing
+            kind={ring}
             size={34}
-            ring={data.tier === 'friend' ? 3 : 1.5}
+            ring={data.tier === 'friend' ? 4 : 2.5}
             gap={2}
-            state={data.tier === 'friend' ? 'fresh' : 'plain'}
             gapClass="bg-[var(--c-bg)] md:bg-surface"
           >
             <Avatar name={author.displayName} url={author.avatarUrl} size={34} />
-          </DonutRing>
+          </FoodRing>
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">

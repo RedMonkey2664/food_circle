@@ -1,9 +1,12 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 import { fail, fromDbError, type ActionResult } from '@/lib/domain/errors';
 import { safeNextPath } from '@/lib/domain/redirect';
 import { onboardingFromForm, onboardingInput, usernameSchema } from '@/lib/validation/onboarding';
+import { RINGS } from '@/lib/domain/rings';
 import { createClient } from '@/lib/supabase/server';
 
 /** Live availability check for the username field. */
@@ -46,4 +49,23 @@ export async function completeOnboarding(
   // P2-06: suggest people to follow before landing (that page skips itself if there's nobody).
   const nextPath = safeNextPath(typeof next === 'string' ? next : null);
   redirect(`/onboarding/follow?next=${encodeURIComponent(nextPath)}`);
+}
+
+const ringInput = z.enum(RINGS).nullable();
+
+/** Pick your story ring (a food), or null to go back to automatic. Only your own row (RLS). */
+export async function setStoryRing(raw: unknown): Promise<ActionResult<null>> {
+  const parsed = ringInput.safeParse(raw);
+  if (!parsed.success) return fail('invalid_input');
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return fail('not_authenticated');
+  const { error } = await supabase
+    .from('profiles')
+    .update({ story_ring: parsed.data })
+    .eq('id', uid);
+  if (error) return { ok: false, ...fromDbError(error) };
+  revalidatePath('/', 'layout');
+  return { ok: true, data: null };
 }

@@ -726,58 +726,98 @@ html[data-vt='close']::view-transition-old(root) {
 }
 
 /* ---------- Instagram-style feed (components/feed) ---------- */
-/* Story ring = a doughnut (components/feed/DonutRing). Fresh: pink frosting with sprinkles on
-   a baked-dough rim. Eaten (seen): plain dough. The sprinkles are three offset rings of short
-   coloured dashes, so they look scattered rather than striped. */
-.sk-donut {
-  background:
+/* Story rings = foods (components/feed/FoodRing). The food is drawn on ::before so it can
+   turn and fade without touching the photo. Each food sets --food (the face) and --rim (its
+   edge: crust, rind, peel, nori...). Seen stories show the same food faded, "eaten". */
+.sk-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--food, var(--c-line));
+  box-shadow: var(--rim, none);
+  transition:
+    rotate var(--dur-enter) var(--ease-spring),
+    filter var(--dur-quick) var(--ease-out);
+}
+.sk-ring.is-plain::before {
+  background: var(--c-line);
+  box-shadow: none;
+}
+.sk-ring.is-eaten::before {
+  filter: saturate(0.12) brightness(1.08) opacity(0.75);
+}
+/* A little turn of the food when you reach for it (the photo stays still). */
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover .sk-ring:not(.is-plain)::before {
+    rotate: 45deg;
+  }
+}
+:is(a, button):active .sk-ring:not(.is-plain)::before {
+  rotate: 70deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-ring::before {
+    transition: none;
+  }
+}
+
+.sk-ring-donut {
+  --food:
     repeating-conic-gradient(from 4deg, #f6b500 0 5deg, transparent 5deg 34deg),
     repeating-conic-gradient(from 15deg, #2e4fae 0 4deg, transparent 4deg 41deg),
     repeating-conic-gradient(from 27deg, #fffaf2 0 4deg, transparent 4deg 29deg),
     repeating-conic-gradient(from 9deg, #3fa34d 0 3deg, transparent 3deg 53deg),
     radial-gradient(closest-side, #f27aa6 78%, #e5487c 100%);
-  box-shadow:
-    0 0 0 2px #d9a066,
-    0 0 0 3px #b9773a,
-    0 3px 6px -2px rgb(120 60 20 / 0.35);
-  transition: rotate var(--dur-enter) var(--ease-spring);
+  --rim: 0 0 0 2px #d9a066, 0 0 0 3px #b9773a, 0 3px 6px -2px rgb(120 60 20 / 0.35);
 }
-.sk-donut.is-eaten {
-  background: radial-gradient(closest-side, #eed6ad 70%, #d9b27a 100%);
-  box-shadow: 0 0 0 1.5px #c99a5c;
+.sk-ring-pizza {
+  --food:
+    repeating-conic-gradient(from 31deg, #3e8e41 0 3deg, transparent 3deg 71deg),
+    repeating-conic-gradient(from 10deg, #b8231c 0 11deg, transparent 11deg 45deg),
+    radial-gradient(closest-side, #ffd35c 72%, #f1a93a 100%);
+  --rim: 0 0 0 2.5px #e0a14a, 0 0 0 3.5px #a9641f, 0 3px 6px -2px rgb(120 60 20 / 0.35);
 }
-.sk-donut.is-plain {
-  background: var(--c-line);
-  box-shadow: none;
+.sk-ring-watermelon {
+  --food:
+    repeating-conic-gradient(from 5deg, #1d1a17 0 3.5deg, transparent 3.5deg 30deg),
+    radial-gradient(closest-side, #ff6b78 70%, #ef4b5c 100%);
+  --rim:
+    0 0 0 2px #f4efd2, 0 0 0 4px #49a84f, 0 0 0 5px #2c6e31, 0 3px 6px -2px rgb(20 60 20 / 0.35);
 }
-/* A little turn of the doughnut when you reach for it. */
-@media (hover: hover) and (pointer: fine) {
-  :is(a, button):hover > .sk-donut:not(.is-plain),
-  :is(a, button):hover .sk-donut:not(.is-plain) {
-    rotate: 40deg;
-  }
+.sk-ring-orange {
+  --food:
+    repeating-conic-gradient(#fff3da 0 3deg, transparent 3deg 36deg),
+    radial-gradient(closest-side, #ffb347 60%, #f28a1a 100%);
+  --rim: 0 0 0 2px #fff0d4, 0 0 0 3.5px #ee7a10, 0 3px 6px -2px rgb(140 70 10 / 0.35);
 }
-:is(a, button):active .sk-donut:not(.is-plain) {
-  rotate: 60deg;
+.sk-ring-cookie {
+  --food:
+    repeating-conic-gradient(from 7deg, #3b2314 0 8deg, transparent 8deg 50deg),
+    repeating-conic-gradient(from 31deg, #52321d 0 5deg, transparent 5deg 73deg),
+    radial-gradient(closest-side, #e2b273 65%, #c48a45 100%);
+  --rim: 0 0 0 2px #b77937, 0 3px 6px -2px rgb(100 50 15 / 0.4);
 }
-/* Keep the photo upright while the doughnut turns. */
-.sk-donut > span {
-  transition: rotate var(--dur-enter) var(--ease-spring);
+.sk-ring-sushi {
+  --food:
+    repeating-conic-gradient(from 22deg, #7cb342 0 4deg, transparent 4deg 80deg),
+    repeating-conic-gradient(from 0deg, #f7845a 0 12deg, transparent 12deg 40deg),
+    radial-gradient(closest-side, #fffdf6 75%, #ebe6d8 100%);
+  --rim: 0 0 0 3px #1f2a24, 0 3px 6px -2px rgb(0 0 0 / 0.35);
 }
-@media (hover: hover) and (pointer: fine) {
-  :is(a, button):hover .sk-donut:not(.is-plain) > span {
-    rotate: -40deg;
-  }
+.sk-ring-kiwi {
+  --food:
+    repeating-conic-gradient(#2a2016 0 2.5deg, transparent 2.5deg 17deg),
+    radial-gradient(closest-side, #b6dd6a 55%, #6fa82f 100%);
+  --rim: 0 0 0 2.5px #8a6a3f, 0 0 0 3.5px #6b4f2c, 0 3px 6px -2px rgb(60 40 10 / 0.35);
 }
-:is(a, button):active .sk-donut:not(.is-plain) > span {
-  rotate: -60deg;
+.sk-ring-jalebi {
+  --food:
+    repeating-conic-gradient(rgb(255 255 255 / 0.4) 0 4deg, transparent 4deg 24deg),
+    conic-gradient(#ff9f1a, #ffd23f, #f07c12, #ffd23f, #ff9f1a);
+  --rim: 0 0 0 2px #d2690e, 0 3px 7px -2px rgb(180 80 0 / 0.45);
 }
-@media (prefers-reduced-motion: reduce) {
-  .sk-donut,
-  .sk-donut > span {
-    transition: none;
-  }
-}
+
 /* Viewer opens from the ring like a page lifted off the table; each slide fades in. */
 .sk-story-in {
   animation: sk-story-in var(--dur-enter) var(--ease-out) both;

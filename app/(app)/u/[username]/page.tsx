@@ -6,7 +6,9 @@ import { ProfileMenu } from '@/components/social/ProfileMenu';
 import { RelationshipActions } from '@/components/social/RelationshipActions';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { DonutRing } from '@/components/feed/DonutRing';
+import { FoodRing } from '@/components/feed/FoodRing';
+import { RingPicker } from '@/components/feed/RingPicker';
+import { isRing, ringFor } from '@/lib/domain/rings';
 import { ProfileGrid } from '@/components/feed/ProfileGrid';
 import { signOut } from '@/lib/actions/auth';
 import { requireOnboardedUser } from '@/lib/auth';
@@ -84,9 +86,17 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
     <>
       {/* Instagram-style header: photo, counts, then who they are. */}
       <header className="flex items-center gap-5 pt-2">
-        <DonutRing size={80} ring={6} gap={4}>
-          <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
-        </DonutRing>
+        {isSelf ? (
+          <a href="#story-ring" aria-label={copy.rings.change} className="shrink-0">
+            <FoodRing kind={ringFor(profile.id, profile.storyRing)} size={80} ring={7} gap={4}>
+              <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
+            </FoodRing>
+          </a>
+        ) : (
+          <FoodRing kind={ringFor(profile.id, profile.storyRing)} size={80} ring={7} gap={4}>
+            <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
+          </FoodRing>
+        )}
         <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
           <Stat value={stats.placesVisible} label={t.stats.places} />
           <Stat
@@ -211,7 +221,20 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
       </section>
 
       {isSelf ? (
-        <details className="group border-line mt-8 rounded-[var(--radius-card)] border px-4">
+        <section
+          id="story-ring"
+          className="border-line bg-surface mt-8 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
+        >
+          <RingPicker
+            userId={profile.id}
+            initial={isRing(profile.storyRing) ? profile.storyRing : null}
+            me={{ displayName: profile.displayName, avatarUrl: profile.avatarUrl }}
+          />
+        </section>
+      ) : null}
+
+      {isSelf ? (
+        <details className="group border-line mt-4 rounded-[var(--radius-card)] border px-4">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
             {t.more}
             <span

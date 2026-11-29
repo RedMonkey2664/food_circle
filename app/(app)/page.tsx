@@ -18,6 +18,7 @@ import { homeFeed, type FeedTab } from '@/lib/data/feed';
 import { myGroups, type MyGroup } from '@/lib/data/groups';
 import { istDate } from '@/lib/date';
 import { buildStories } from '@/lib/domain/stories';
+import { ringsFor } from '@/lib/data/rings';
 
 function tabHref(tab: FeedTab): string {
   if (tab === 'friends') return '/';
@@ -86,10 +87,25 @@ async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchPara
         istDate(new Date()),
       );
 
+  // Everyone's food ring (theirs and mine) in one query.
+  const rings = await ringsFor([
+    me.id,
+    ...page.items.flatMap((i) => (i.author?.id ? [i.author.id] : [])),
+    ...stories.map((s) => s.author.id),
+  ]);
+
   return (
     <>
       {!cursor ? (
-        <Stories stories={stories} me={{ displayName: me.displayName, avatarUrl: me.avatarUrl }} />
+        <Stories
+          stories={stories}
+          rings={rings}
+          me={{
+            displayName: me.displayName,
+            avatarUrl: me.avatarUrl,
+            ring: rings[me.id] ?? 'donut',
+          }}
+        />
       ) : null}
       {!cursor ? <CompanionPrompts /> : null}
       <Tabs active={tab} groups={groups} />
@@ -136,7 +152,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<'/'>['searchPara
         <ul className="mt-3 space-y-4 md:space-y-5">
           {page.items.map((item) => (
             <li key={item.visitId}>
-              <FeedPost data={item} />
+              <FeedPost data={item} ring={item.author?.id ? rings[item.author.id] : undefined} />
             </li>
           ))}
         </ul>

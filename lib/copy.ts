@@ -156,6 +156,15 @@ export const copy = {
       help: 'Show this list',
     },
   },
+  rings: {
+    title: 'Your story ring',
+    hint: 'The food around your photo in stories and posts. Everyone who can see you sees it.',
+    auto: (food: string) => `Surprise me (${food})`,
+    saved: (food: string) => `Your ring is now ${food}`,
+    savedAuto: 'SKOOP will pick your ring',
+    failed: 'Could not save your ring. Try again.',
+    change: 'Change ring',
+  },
   feed: {
     stories: 'Stories',
     yourStory: 'Log yours',

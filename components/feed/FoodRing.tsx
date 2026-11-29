@@ -1,13 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import type { Ring } from '@/lib/domain/rings';
 
 /**
- * SKOOP's story ring: a doughnut around a photo. Fresh (unseen) it is pink frosting with
- * sprinkles on a baked-dough rim; once seen it is plain dough, as if the doughnut was eaten.
- * Sizes are explicit and the photo is centred with grid, so the ring is always concentric
- * (no inline line-box gap under the photo).
+ * A story ring drawn as a food (donut, pizza, watermelon...; app/globals.css .sk-ring-*).
+ * Fresh = the food in full colour; eaten (all seen) = the same food faded; plain = a thin
+ * neutral line. The photo is centred with grid and explicit sizes, so the ring is always
+ * concentric. Decorative: the person's name is always next to it in text.
  */
-export function DonutRing({
+export function FoodRing({
+  kind,
   size,
   ring = 5,
   gap = 3,
@@ -16,13 +18,13 @@ export function DonutRing({
   className,
   children,
 }: {
+  kind: Ring;
   /** The photo's size in px. */
   size: number;
-  /** Doughnut thickness in px. */
+  /** Ring thickness in px. */
   ring?: number;
-  /** Space between the doughnut and the photo in px. */
+  /** Space between the ring and the photo in px. */
   gap?: number;
-  /** fresh = frosted with sprinkles; eaten = plain dough; plain = a thin neutral line. */
   state?: 'fresh' | 'eaten' | 'plain';
   /** Background of the gap (matches whatever the ring sits on). */
   gapClass?: string;
@@ -34,15 +36,15 @@ export function DonutRing({
   return (
     <span
       className={cn(
-        'sk-donut grid shrink-0 place-items-center rounded-full',
+        'sk-ring relative grid shrink-0 place-items-center rounded-full',
+        state === 'plain' ? 'is-plain' : `sk-ring-${kind}`,
         state === 'eaten' && 'is-eaten',
-        state === 'plain' && 'is-plain',
         className,
       )}
       style={{ width: outer, height: outer } as CSSProperties}
     >
       <span
-        className={cn('grid place-items-center rounded-full', gapClass)}
+        className={cn('relative z-[1] grid place-items-center rounded-full', gapClass)}
         style={{ width: inner, height: inner }}
       >
         {children}

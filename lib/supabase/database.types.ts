@@ -461,14 +461,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"banned_at": string | null,"bio": string | null,"created_at": string,"default_visibility": Database["public"]['Enums']["visibility"],"diet_prefs": (string)[],"display_name": string,"home_area_id": string | null,"id": string,"is_admin": boolean,"is_private": boolean,"leaderboards_opt_in": boolean,"notify_friend_verdicts": boolean,"onboarded_at": string | null,"updated_at": string,"username": string
+                    "avatar_url": string | null,"banned_at": string | null,"bio": string | null,"created_at": string,"default_visibility": Database["public"]['Enums']["visibility"],"diet_prefs": (string)[],"display_name": string,"home_area_id": string | null,"id": string,"is_admin": boolean,"is_private": boolean,"leaderboards_opt_in": boolean,"notify_friend_verdicts": boolean,"onboarded_at": string | null,"story_ring": string | null,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"banned_at"?: string | null,"bio"?: string | null,"created_at"?: string,"default_visibility"?: Database["public"]['Enums']["visibility"],"diet_prefs"?: (string)[],"display_name": string,"home_area_id"?: string | null,"id": string,"is_admin"?: boolean,"is_private"?: boolean,"leaderboards_opt_in"?: boolean,"notify_friend_verdicts"?: boolean,"onboarded_at"?: string | null,"updated_at"?: string,"username": string
+                    "avatar_url"?: string | null,"banned_at"?: string | null,"bio"?: string | null,"created_at"?: string,"default_visibility"?: Database["public"]['Enums']["visibility"],"diet_prefs"?: (string)[],"display_name": string,"home_area_id"?: string | null,"id": string,"is_admin"?: boolean,"is_private"?: boolean,"leaderboards_opt_in"?: boolean,"notify_friend_verdicts"?: boolean,"onboarded_at"?: string | null,"story_ring"?: string | null,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"banned_at"?: string | null,"bio"?: string | null,"created_at"?: string,"default_visibility"?: Database["public"]['Enums']["visibility"],"diet_prefs"?: (string)[],"display_name"?: string,"home_area_id"?: string | null,"id"?: string,"is_admin"?: boolean,"is_private"?: boolean,"leaderboards_opt_in"?: boolean,"notify_friend_verdicts"?: boolean,"onboarded_at"?: string | null,"updated_at"?: string,"username"?: string
+                    "avatar_url"?: string | null,"banned_at"?: string | null,"bio"?: string | null,"created_at"?: string,"default_visibility"?: Database["public"]['Enums']["visibility"],"diet_prefs"?: (string)[],"display_name"?: string,"home_area_id"?: string | null,"id"?: string,"is_admin"?: boolean,"is_private"?: boolean,"leaderboards_opt_in"?: boolean,"notify_friend_verdicts"?: boolean,"onboarded_at"?: string | null,"story_ring"?: string | null,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     {
