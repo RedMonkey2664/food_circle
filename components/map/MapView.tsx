@@ -48,14 +48,21 @@ const PIN_STYLE: Record<
     size: 32,
   },
   explore: {
-    bg: '#fff',
+    bg: 'var(--c-surface)',
     fg: 'var(--c-ink)',
     border: 'var(--c-muted)',
-    glyph: '+',
+    glyph: '?',
     label: 'To explore',
-    size: 26,
+    size: 28,
   },
 };
+
+/** A been pin shows how it went: ✓ Go, ✕ Skip, ◎ Only for (shape and colour, never colour alone). */
+const VERDICT_PIN = {
+  go: { bg: 'var(--c-go)', glyph: '✓' },
+  skip: { bg: 'var(--c-skip)', glyph: '✕' },
+  only_for: { bg: 'var(--c-onlyfor)', glyph: '◎' },
+} as const;
 
 /** The card's DOM, built with textContent only (place names are user content: no innerHTML). */
 function cardElement(pin: MapPin, onSave?: (pin: MapPin) => void, close?: () => void): HTMLElement {
@@ -106,19 +113,38 @@ function cardElement(pin: MapPin, onSave?: (pin: MapPin) => void, close?: () => 
 }
 
 function pinElement(pin: MapPin): HTMLButtonElement {
-  const s = PIN_STYLE[pin.kind];
+  const base = PIN_STYLE[pin.kind];
+  const verdict =
+    pin.kind === 'been' && pin.card?.verdict ? VERDICT_PIN[pin.card.verdict.tone] : null;
+  const s = verdict ? { ...base, bg: verdict.bg, glyph: verdict.glyph } : base;
   // A button (not a link): hover/focus previews the card, a tap pins it open. The card has
   // the link, so touch screens (no hover) still see the details before leaving the map.
   const el = document.createElement('button');
   el.type = 'button';
   el.setAttribute('aria-label', `${s.label}: ${pin.name}. Show details`);
+  // The button is only the hit area that MapLibre positions; the visible dot is an inner span,
+  // so growing it (selection) never moves the pin (CSS scale on the marker itself would scale
+  // MapLibre's positioning transform too).
+  el.style.cssText = `display:flex;align-items:center;justify-content:center;width:${s.size}px;height:${s.size}px;background:none;border:0;cursor:pointer;padding:0;outline-offset:3px;border-radius:9999px`;
+  const dot = document.createElement('span');
+  dot.className = 'sk-pin-dot';
   // Glyph + colour + size, so the kinds never rely on colour alone.
-  el.style.cssText = `display:flex;align-items:center;justify-content:center;width:${s.size}px;height:${s.size}px;border-radius:9999px;background:${s.bg};color:${s.fg};font:700 ${s.size > 28 ? 15 : 16}px/1 system-ui;border:2px solid ${s.border};box-shadow:0 2px 6px rgb(0 0 0/.3);cursor:pointer;padding:0;outline-offset:3px`;
-  el.textContent = s.glyph;
+  dot.style.cssText = `display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:9999px;background:${s.bg};color:${s.fg};font:800 ${s.size > 28 ? 15 : 16}px/1 system-ui;border:2px solid ${s.border};box-shadow:0 2px 6px rgb(0 0 0/.3)`;
+  dot.textContent = s.glyph;
+  el.append(dot);
   // Interactive element: PIN DROP (see .sk-pin in globals.css).
   el.classList.add('sk-pin');
   el.style.animationDelay = `${Math.round(Math.random() * 350)}ms`;
   return el;
+}
+
+/** Grow the chosen pin and lift it above its neighbours. */
+function markSelected(pins: Map<string, { el: HTMLElement }>, selectedId: string | null) {
+  for (const [id, { el }] of pins) {
+    const on = id === selectedId;
+    el.classList.toggle('is-selected', on);
+    (el.parentElement ?? el).style.zIndex = on ? '5' : '';
+  }
 }
 
 type Props = {
@@ -126,12 +152,26 @@ type Props = {
   /** Pin-drop mode: a draggable marker; tapping the map moves it. */
   pick?: { lat: number; lng: number } | null;
   onPick?: (p: { lat: number; lng: number }) => void;
-  /** Called after the map stops moving (and once when it loads). */
-  onViewChange?: (v: MapViewport) => void;
+  /** Called after the map stops moving (and once when it loads); `byUser` = they moved it. */
+  onViewChange?: (v: MapViewport, byUser: boolean) => void;
   /** Shown as "Save to Want to go" on explore pins. */
   onSave?: (pin: MapPin) => void;
   /** Fly here (a picked city or "near me"). A new `key` re-flies to the same spot. */
   focus?: { lat: number; lng: number; zoom: number; key: number } | null;
+  /**
+   * Card mode (the diary map): tapping a pin selects it instead of opening a popup, the chosen
+   * pin grows, and the camera glides to it, leaving room for cards along the bottom.
+   */
+  selectedId?: string | null;
+  onSelect?: (pin: MapPin | null) => void;
+  /** Space (px) kept clear at the bottom when gliding to a selected pin. */
+  bottomInset?: number;
+  /** Fit these points (a new `key` re-fits). */
+  fit?: { key: number; points: { lat: number; lng: number }[] } | null;
+  /** Soft glow around places you've been: "explored territory". */
+  glow?: { lat: number; lng: number }[];
+  /** One-finger panning (a full-screen map). Default: two fingers, so the page can scroll. */
+  oneFinger?: boolean;
   className?: string;
   ariaLabel: string;
 };
@@ -147,6 +187,12 @@ export function MapView({
   onViewChange,
   onSave,
   focus = null,
+  selectedId = null,
+  onSelect,
+  bottomInset = 0,
+  fit = null,
+  glow,
+  oneFinger = false,
   className,
   ariaLabel,
 }: Props) {
@@ -159,6 +205,9 @@ export function MapView({
   const onPickRef = useRef(onPick);
   const onViewRef = useRef(onViewChange);
   const onSaveRef = useRef(onSave);
+  const onSelectRef = useRef(onSelect);
+  const pinEls = useRef(new Map<string, { el: HTMLElement; pin: MapPin }>());
+  const insetRef = useRef(bottomInset);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -166,7 +215,9 @@ export function MapView({
     onPickRef.current = onPick;
     onViewRef.current = onViewChange;
     onSaveRef.current = onSave;
-  }, [onPick, onViewChange, onSave]);
+    onSelectRef.current = onSelect;
+    insetRef.current = bottomInset;
+  }, [onPick, onViewChange, onSave, onSelect, bottomInset]);
 
   // Fly to a newly chosen city / "near me".
   useEffect(() => {
@@ -197,24 +248,31 @@ export function MapView({
           center: [start.lng, start.lat],
           zoom: pick ? 16 : focus ? focus.zoom : pins.length ? 12 : 11,
           attributionControl: { compact: true },
-          cooperativeGestures: !onPickRef.current,
+          cooperativeGestures: !onPickRef.current && !oneFinger,
         });
         m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
-        m.on('click', (e) => onPickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
-        const report = () => {
+        m.on('click', (e) => {
+          onPickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+          onSelectRef.current?.(null);
+        });
+        const report = (byUser = true) => {
           const b = m.getBounds();
-          onViewRef.current?.({
-            minLat: b.getSouth(),
-            minLng: b.getWest(),
-            maxLat: b.getNorth(),
-            maxLng: b.getEast(),
-            zoom: m.getZoom(),
-          });
+          onViewRef.current?.(
+            {
+              minLat: b.getSouth(),
+              minLng: b.getWest(),
+              maxLat: b.getNorth(),
+              maxLng: b.getEast(),
+              zoom: m.getZoom(),
+            },
+            byUser,
+          );
         };
-        m.on('moveend', report);
+        // Moves we start ourselves (gliding to a selected pin) don't count as the person's.
+        m.on('moveend', (e) => report(Boolean((e as { originalEvent?: unknown }).originalEvent)));
         m.on('load', () => {
           setReady(true);
-          report();
+          report(true);
         });
         map.current = m;
       })
@@ -259,8 +317,17 @@ export function MapView({
       const ordered = [...pins].sort(
         (a, b) => Number(b.kind === 'explore') - Number(a.kind === 'explore'),
       );
+      pinEls.current.clear();
       markers.current = ordered.map((p) => {
         const el = pinElement(p);
+        pinEls.current.set(p.id, { el, pin: p });
+        if (onSelectRef.current) {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            onSelectRef.current?.(p);
+          });
+          return new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
+        }
         el.addEventListener('mouseenter', () => {
           if (!pinnedId) show(p);
         });
@@ -280,7 +347,11 @@ export function MapView({
       if (!fitted.current && own.length > 1) {
         const b = new ml.LngLatBounds();
         for (const p of own) b.extend([p.lng, p.lat]);
-        m.fitBounds(b, { padding: 48, maxZoom: 15, duration: 0 });
+        // Card mode keeps pins clear of the floating controls and the cards.
+        const padding = onSelectRef.current
+          ? { top: 150, bottom: insetRef.current + 30, left: 50, right: 70 }
+          : 48;
+        m.fitBounds(b, { padding, maxZoom: 15, duration: 0 });
       }
       if (own.length > 0) fitted.current = true;
     });
@@ -288,6 +359,106 @@ export function MapView({
       cancelled = true;
     };
   }, [pins, ready]);
+
+  // Card mode: grow the chosen pin and glide to it, keeping it above the cards.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    markSelected(pinEls.current, selectedId);
+    const chosen = selectedId ? pinEls.current.get(selectedId)?.pin : null;
+    if (!chosen) return;
+    // Aim for the middle of the open space between the top controls and the cards. MapLibre
+    // keeps padding from earlier moves, so clear it and use an explicit offset instead.
+    const top = 140;
+    const bottom = insetRef.current + 24;
+    const height = m.getContainer().clientHeight;
+    m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    m.easeTo({
+      center: [chosen.lng, chosen.lat],
+      zoom: Math.max(m.getZoom(), 13.5),
+      offset: [0, Math.round((top + (height - bottom)) / 2 - height / 2)],
+      duration: motionOK() ? DUR_MS.scene : 0,
+    });
+  }, [selectedId, ready, pins]);
+
+  // Fit a set of points (e.g. "show all my places").
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || !fit || fit.points.length === 0) return;
+    let cancelled = false;
+    void import('maplibre-gl').then(({ default: ml }) => {
+      if (cancelled) return;
+      if (fit.points.length === 1) {
+        const [only] = fit.points;
+        if (only)
+          m.easeTo({
+            center: [only.lng, only.lat],
+            zoom: 14,
+            duration: motionOK() ? DUR_MS.scene : 0,
+          });
+        return;
+      }
+      const b = new ml.LngLatBounds();
+      for (const p of fit.points) b.extend([p.lng, p.lat]);
+      m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+      m.fitBounds(b, {
+        padding: { top: 150, bottom: insetRef.current + 30, left: 50, right: 70 },
+        maxZoom: 15,
+        duration: motionOK() ? DUR_MS.scene : 0,
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fit, ready]);
+
+  // Explored territory: a soft glow around every place you've been, like clearing the fog in
+  // an exploration game. Drawn from your logged places only (never from tracking where you are).
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || !glow) return;
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: glow.map((g) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'Point' as const, coordinates: [g.lng, g.lat] },
+      })),
+    };
+    const source = m.getSource('sk-explored') as { setData?: (d: unknown) => void } | undefined;
+    if (source?.setData) {
+      source.setData(data);
+      return;
+    }
+    const tint =
+      getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim() ||
+      '#b0141b';
+    m.addSource('sk-explored', { type: 'geojson', data });
+    m.addLayer({
+      id: 'sk-explored',
+      type: 'circle',
+      source: 'sk-explored',
+      paint: {
+        'circle-color': tint,
+        'circle-opacity': 0.22,
+        'circle-blur': 0.85,
+        // About 400 m across at street level, still visible when zoomed out.
+        'circle-radius': [
+          'interpolate',
+          ['exponential', 2],
+          ['zoom'],
+          9,
+          10,
+          12,
+          26,
+          15,
+          120,
+          17,
+          420,
+        ],
+      },
+    });
+  }, [glow, ready]);
 
   // Sync the draggable pick marker.
   useEffect(() => {

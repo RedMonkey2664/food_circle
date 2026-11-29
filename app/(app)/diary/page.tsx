@@ -80,7 +80,11 @@ async function DiaryContent({
       <>
         <Tabs active={view} />
         <div className="mt-4">
-          <DiaryMap pins={await myMapPins()} near={await readNear()} />
+          <DiaryMap
+            pins={await myMapPins()}
+            near={await readNear()}
+            level={(await myProgress()).level}
+          />
         </div>
       </>
     );

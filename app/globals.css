@@ -1074,3 +1074,22 @@ html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk'], [data-moo
 html[data-size='large'] {
   font-size: 112.5%;
 }
+
+/* Diary map (components/map/DiaryMap): the chosen pin grows and lifts, like a selected unit
+   in a game. Individual properties, so MapLibre's own transform still places the pin. */
+.sk-pin-dot {
+  transition:
+    scale var(--dur-enter) var(--ease-spring),
+    box-shadow var(--dur-quick) var(--ease-out);
+}
+.sk-pin.is-selected .sk-pin-dot {
+  scale: 1.6;
+  box-shadow:
+    0 0 0 4px var(--c-surface),
+    0 10px 18px -6px rgb(0 0 0 / 0.55) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-pin-dot {
+    transition: none;
+  }
+}
