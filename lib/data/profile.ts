@@ -32,12 +32,16 @@ export async function profileByUsername(username: string): Promise<Profile | nul
   const supabase = await createClient();
   const { data } = await supabase
     .from('profiles')
-    .select(
-      'id, username, display_name, bio, avatar_url, is_private, onboarded_at, story_ring, home_area:areas(name)',
-    )
+    .select('id, username, display_name, bio, avatar_url, is_private, onboarded_at, home_area:areas(name)')
     .eq('username', username.toLowerCase())
     .maybeSingle();
   if (!data || !data.onboarded_at) return null;
+  // Read separately so a database without the story_ring column still shows profiles.
+  const { data: ring } = await supabase
+    .from('profiles')
+    .select('story_ring')
+    .eq('id', data.id)
+    .maybeSingle();
   return {
     id: data.id,
     username: data.username,
@@ -46,7 +50,7 @@ export async function profileByUsername(username: string): Promise<Profile | nul
     avatarUrl: data.avatar_url,
     isPrivate: data.is_private,
     homeArea: data.home_area?.name ?? null,
-    storyRing: data.story_ring,
+    storyRing: ring?.story_ring ?? null,
   };
 }
 
