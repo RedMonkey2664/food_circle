@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import type { Story } from '@/lib/domain/stories';
 import { visitAge } from '@/lib/domain/time';
+import { DonutRing } from './DonutRing';
 import { Poster } from './Poster';
 
 const t = copy.feed;
@@ -90,9 +91,9 @@ export function Stories({
         <li className="shrink-0">
           <Link href="/log" className="flex w-[72px] flex-col items-center gap-1.5">
             <span className="relative">
-              <span className="border-line block rounded-full border-2 p-[3px]">
-                <Avatar name={me.displayName} url={me.avatarUrl} size={60} />
-              </span>
+              <DonutRing size={58} state="plain" ring={2}>
+                <Avatar name={me.displayName} url={me.avatarUrl} size={58} />
+              </DonutRing>
               <span className="bg-primary absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border-2 border-[var(--c-bg)] text-white">
                 <PlusIcon size={14} strokeWidth={3} />
               </span>
@@ -113,13 +114,9 @@ export function Stories({
                 aria-label={`${t.openStory(s.author.displayName, s.slides.length)}${done ? `, ${t.seen}` : ''}`}
                 className="flex w-[72px] flex-col items-center gap-1.5"
               >
-                <span
-                  className={cn('sk-story-ring block rounded-full p-[2.5px]', done && 'is-seen')}
-                >
-                  <span className="block rounded-full bg-[var(--c-bg)] p-[2.5px]">
-                    <Avatar name={s.author.displayName} url={s.author.avatarUrl} size={58} />
-                  </span>
-                </span>
+                <DonutRing size={54} state={done ? 'eaten' : 'fresh'}>
+                  <Avatar name={s.author.displayName} url={s.author.avatarUrl} size={54} />
+                </DonutRing>
                 <span
                   className={cn(
                     'w-full truncate text-center text-xs',

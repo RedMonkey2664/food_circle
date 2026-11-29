@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import { OCCASION_LABEL, OCCASIONS, priceLabel, type Occasion } from '@/lib/domain/review';
 import { visitAge } from '@/lib/domain/time';
+import { DonutRing } from './DonutRing';
 import { PhotoSwipe } from './PhotoSwipe';
 import { Poster } from './Poster';
 
@@ -45,16 +46,15 @@ export function FeedPost({ data }: { data: VerdictCardData }) {
     >
       <header className="flex items-center gap-2.5 px-4 py-2.5">
         <Link href={`/u/${author.username}`} className="shrink-0" aria-label={author.displayName}>
-          <span
-            className={cn(
-              'block rounded-full p-[2px]',
-              data.tier === 'friend' ? 'sk-story-ring' : 'bg-line',
-            )}
+          <DonutRing
+            size={34}
+            ring={data.tier === 'friend' ? 3 : 1.5}
+            gap={2}
+            state={data.tier === 'friend' ? 'fresh' : 'plain'}
+            gapClass="bg-[var(--c-bg)] md:bg-surface"
           >
-            <span className="md:bg-surface block rounded-full bg-[var(--c-bg)] p-[1.5px]">
-              <Avatar name={author.displayName} url={author.avatarUrl} size={34} />
-            </span>
-          </span>
+            <Avatar name={author.displayName} url={author.avatarUrl} size={34} />
+          </DonutRing>
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">

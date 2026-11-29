@@ -6,6 +6,7 @@ import { ProfileMenu } from '@/components/social/ProfileMenu';
 import { RelationshipActions } from '@/components/social/RelationshipActions';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { DonutRing } from '@/components/feed/DonutRing';
 import { ProfileGrid } from '@/components/feed/ProfileGrid';
 import { signOut } from '@/lib/actions/auth';
 import { requireOnboardedUser } from '@/lib/auth';
@@ -83,11 +84,9 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
     <>
       {/* Instagram-style header: photo, counts, then who they are. */}
       <header className="flex items-center gap-5 pt-2">
-        <span className="sk-story-ring shrink-0 rounded-full p-[3px]">
-          <span className="block rounded-full bg-[var(--c-bg)] p-[3px]">
-            <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
-          </span>
-        </span>
+        <DonutRing size={80} ring={6} gap={4}>
+          <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
+        </DonutRing>
         <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
           <Stat value={stats.placesVisible} label={t.stats.places} />
           <Stat

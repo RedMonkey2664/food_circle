@@ -726,18 +726,57 @@ html[data-vt='close']::view-transition-old(root) {
 }
 
 /* ---------- Instagram-style feed (components/feed) ---------- */
-/* Story ring: a cut-paper gradient in the SKOOP palette; grey once every verdict is seen. */
-.sk-story-ring {
-  background: conic-gradient(
-    from 210deg,
-    var(--c-sun),
-    var(--c-primary),
-    var(--c-pink),
-    var(--c-sun)
-  );
+/* Story ring = a doughnut (components/feed/DonutRing). Fresh: pink frosting with sprinkles on
+   a baked-dough rim. Eaten (seen): plain dough. The sprinkles are three offset rings of short
+   coloured dashes, so they look scattered rather than striped. */
+.sk-donut {
+  background:
+    repeating-conic-gradient(from 4deg, #f6b500 0 5deg, transparent 5deg 34deg),
+    repeating-conic-gradient(from 15deg, #2e4fae 0 4deg, transparent 4deg 41deg),
+    repeating-conic-gradient(from 27deg, #fffaf2 0 4deg, transparent 4deg 29deg),
+    repeating-conic-gradient(from 9deg, #3fa34d 0 3deg, transparent 3deg 53deg),
+    radial-gradient(closest-side, #f27aa6 78%, #e5487c 100%);
+  box-shadow:
+    0 0 0 2px #d9a066,
+    0 0 0 3px #b9773a,
+    0 3px 6px -2px rgb(120 60 20 / 0.35);
+  transition: rotate var(--dur-enter) var(--ease-spring);
 }
-.sk-story-ring.is-seen {
+.sk-donut.is-eaten {
+  background: radial-gradient(closest-side, #eed6ad 70%, #d9b27a 100%);
+  box-shadow: 0 0 0 1.5px #c99a5c;
+}
+.sk-donut.is-plain {
   background: var(--c-line);
+  box-shadow: none;
+}
+/* A little turn of the doughnut when you reach for it. */
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover > .sk-donut:not(.is-plain),
+  :is(a, button):hover .sk-donut:not(.is-plain) {
+    rotate: 40deg;
+  }
+}
+:is(a, button):active .sk-donut:not(.is-plain) {
+  rotate: 60deg;
+}
+/* Keep the photo upright while the doughnut turns. */
+.sk-donut > span {
+  transition: rotate var(--dur-enter) var(--ease-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover .sk-donut:not(.is-plain) > span {
+    rotate: -40deg;
+  }
+}
+:is(a, button):active .sk-donut:not(.is-plain) > span {
+  rotate: -60deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-donut,
+  .sk-donut > span {
+    transition: none;
+  }
 }
 /* Viewer opens from the ring like a page lifted off the table; each slide fades in. */
 .sk-story-in {
