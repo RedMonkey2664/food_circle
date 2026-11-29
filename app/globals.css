@@ -1088,6 +1088,12 @@ html[data-size='large'] {
     0 0 0 4px var(--c-surface),
     0 10px 18px -6px rgb(0 0 0 / 0.55) !important;
 }
+/* A chosen mystery place lights up in the mood's accent, so it stands out in a crowd. */
+.sk-pin.is-selected[data-kind='explore'] .sk-pin-dot {
+  background: var(--c-primary) !important;
+  color: var(--c-on-primary) !important;
+  border-color: var(--c-surface) !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .sk-pin-dot {
     transition: none;

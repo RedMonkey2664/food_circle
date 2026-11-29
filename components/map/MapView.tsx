@@ -134,6 +134,7 @@ function pinElement(pin: MapPin): HTMLButtonElement {
   el.append(dot);
   // Interactive element: PIN DROP (see .sk-pin in globals.css).
   el.classList.add('sk-pin');
+  el.dataset.kind = pin.kind;
   el.style.animationDelay = `${Math.round(Math.random() * 350)}ms`;
   return el;
 }
@@ -143,7 +144,8 @@ function markSelected(pins: Map<string, { el: HTMLElement }>, selectedId: string
   for (const [id, { el }] of pins) {
     const on = id === selectedId;
     el.classList.toggle('is-selected', on);
-    (el.parentElement ?? el).style.zIndex = on ? '5' : '';
+    // The pin itself is the positioned marker; raise it above its neighbours.
+    el.style.zIndex = on ? '5' : '';
   }
 }
 
@@ -208,6 +210,7 @@ export function MapView({
   const onSelectRef = useRef(onSelect);
   const pinEls = useRef(new Map<string, { el: HTMLElement; pin: MapPin }>());
   const insetRef = useRef(bottomInset);
+  const selectedRef = useRef(selectedId);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -217,7 +220,8 @@ export function MapView({
     onSaveRef.current = onSave;
     onSelectRef.current = onSelect;
     insetRef.current = bottomInset;
-  }, [onPick, onViewChange, onSave, onSelect, bottomInset]);
+    selectedRef.current = selectedId;
+  }, [onPick, onViewChange, onSave, onSelect, bottomInset, selectedId]);
 
   // Fly to a newly chosen city / "near me".
   useEffect(() => {
@@ -344,6 +348,8 @@ export function MapView({
       });
       // Fit to your own pins once; never jump around while exploring.
       const own = pins.filter((p) => p.kind !== 'explore');
+      // Pins were redrawn: keep the chosen one highlighted.
+      markSelected(pinEls.current, selectedRef.current);
       if (!fitted.current && own.length > 1) {
         const b = new ml.LngLatBounds();
         for (const p of own) b.extend([p.lng, p.lat]);

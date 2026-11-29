@@ -162,8 +162,9 @@ export function DiaryMap({
     return [...pins, ...saved.filter((p) => !fromServer.has(p.href))];
   }, [pins, saved]);
   const ownHrefs = useMemo(() => new Set(allOwn.map((p) => p.href)), [allOwn]);
-  const been = allOwn.filter((p) => p.kind === 'been');
-  const want = allOwn.filter((p) => p.kind === 'want');
+  // Stable lists: rebuilding them on every render redrew every pin (and dropped the highlight).
+  const been = useMemo(() => allOwn.filter((p) => p.kind === 'been'), [allOwn]);
+  const want = useMemo(() => allOwn.filter((p) => p.kind === 'want'), [allOwn]);
 
   // What the map shows, and the cards that go with it.
   const { shown, list } = useMemo(() => {
