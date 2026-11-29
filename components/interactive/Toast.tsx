@@ -35,7 +35,7 @@ export function Toaster() {
           key={t.id}
           type="button"
           onClick={() => setItems((xs) => xs.filter((x) => x.id !== t.id))}
-          className="sk-toast pointer-events-auto rounded-full bg-[#161412] px-4 py-2.5 text-sm font-semibold text-[#fbf3e6] shadow-[0_12px_28px_-12px_rgb(0_0_0/0.6)]"
+          className="sk-toast pointer-events-auto rounded-full bg-deep px-4 py-2.5 text-sm font-semibold text-on-deep shadow-[0_12px_28px_-12px_rgb(0_0_0/0.6)]"
         >
           {t.text}
         </button>

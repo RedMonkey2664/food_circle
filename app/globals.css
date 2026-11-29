@@ -32,6 +32,22 @@
   --c-warn: #b54708;
   --c-veg: #15803d;
   --c-focus: #1d4ed8;
+  /* Mood-aware extras (moods redefine these): a deep surface that is always dark with light
+     text on it (ink cards, toasts), the "print edge" under pressed buttons, and soft tints for
+     posters and tiles. */
+  --c-deep: #161412;
+  --c-on-deep: #fbf3e6;
+  --c-edge: #161412;
+  --c-tint-green: #dcefd9;
+  --c-tint-red: #f9dedb;
+  --c-tint-amber: #fbecc8;
+  --c-tint-rose: #f8e1dc;
+  --c-tint-sand: #f3e3c8;
+  --c-tint-sun: #fde7a6;
+  --c-tint-pink: #f9dfe8;
+  --c-tint-blue: #dfe5f5;
+  --c-tint-peach: #fbe3c4;
+  --c-tint-cream: #efe6d8;
 }
 
 @theme inline {
@@ -60,6 +76,18 @@
   --color-warn: var(--c-warn);
   --color-veg: var(--c-veg);
   --color-focus: var(--c-focus);
+  --color-deep: var(--c-deep);
+  --color-on-deep: var(--c-on-deep);
+  --color-tint-green: var(--c-tint-green);
+  --color-tint-red: var(--c-tint-red);
+  --color-tint-amber: var(--c-tint-amber);
+  --color-tint-rose: var(--c-tint-rose);
+  --color-tint-sand: var(--c-tint-sand);
+  --color-tint-sun: var(--c-tint-sun);
+  --color-tint-pink: var(--c-tint-pink);
+  --color-tint-blue: var(--c-tint-blue);
+  --color-tint-peach: var(--c-tint-peach);
+  --color-tint-cream: var(--c-tint-cream);
 
   /* Search suggestions: a short rise-and-fade when a list first appears (not per keystroke). */
   --animate-suggest-in: suggest-in var(--dur-quick) var(--ease-out) both;
@@ -324,11 +352,11 @@ html[data-vt='close']::view-transition-old(root) {
   }
   /* Primary buttons get an ink "print" edge that presses in. */
   .sk-press {
-    box-shadow: 0 3px 0 var(--c-ink);
+    box-shadow: 0 3px 0 var(--c-edge);
   }
   .sk-press:active {
     translate: 0 2px;
-    box-shadow: 0 1px 0 var(--c-ink);
+    box-shadow: 0 1px 0 var(--c-edge);
   }
 }
 
@@ -341,7 +369,7 @@ html[data-vt='close']::view-transition-old(root) {
 .sk-ink-card {
   background:
     radial-gradient(circle, rgb(176 20 27 / 0.5) 1.2px, transparent 1.7px) 0 0 / 9px 9px,
-    var(--c-ink);
+    var(--c-deep);
   box-shadow: 0 18px 34px -22px rgb(20 10 5 / 0.7);
 }
 
@@ -673,7 +701,8 @@ html[data-vt='close']::view-transition-old(root) {
   padding-inline: 0.18em;
   border-radius: 3px;
   background: #fbf3e6;
-  color: var(--c-ink);
+  /* Paper tiles always carry dark ink, whatever the mood. */
+  color: #161412;
   line-height: 1.2;
   rotate: -3deg;
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.4);
@@ -875,4 +904,173 @@ html[data-vt='close']::view-transition-old(root) {
   .sk-fade-in {
     animation: none;
   }
+}
+
+/* ---------- Moods (2026-11-29): per-user themes ----------
+   Set on <html data-mood="…"> before first paint (app/layout.tsx head script) from the user's
+   saved choice. No attribute = "Original" (the tokens in :root above). Every mood shares the
+   same rules: one accent, nothing patterned behind text, soft contrast, Young Serif + DM Sans.
+   Only colour tokens change, so every screen follows without per-component work. */
+html[data-mood] {
+  --font-display: var(--font-youngserif), Georgia, serif;
+  --font-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+}
+/* Young Serif has one weight; keep headings from faking bold. */
+html[data-mood] :is(h1, h2, h3, .font-display) {
+  font-synthesis: none;
+}
+
+/* Day moods share these. */
+html:is([data-mood='coffee'], [data-mood='kulfi'], [data-mood='falooda'], [data-mood='coconut']) {
+  color-scheme: light;
+  --c-go: #2f7d4a;
+  --c-go-soft: #e3f1e7;
+  --c-skip: #b8312f;
+  --c-skip-soft: #f8e6e5;
+  --c-onlyfor: #94600b;
+  --c-onlyfor-soft: #f7ecd6;
+  --c-veg: #2f7d4a;
+  --c-edge: var(--c-ink);
+}
+html[data-mood='coffee'] {
+  --c-bg: #f6f0e7;
+  --c-surface: #fdf9f3;
+  --c-ink: #2b2420;
+  --c-muted: #6f6157;
+  --c-line: #e6dccf;
+  --c-primary: #8a4b24;
+  --c-primary-press: #6f3b1b;
+  --c-on-primary: #fdf9f3;
+  --c-primary-soft: #f1e3d5;
+  --c-deep: #2b2420;
+  --c-on-deep: #fdf9f3;
+}
+html[data-mood='kulfi'] {
+  --c-bg: #f1f5ee;
+  --c-surface: #fafcf8;
+  --c-ink: #23302a;
+  --c-muted: #5f7067;
+  --c-line: #dde7d8;
+  --c-primary: #3f7d5a;
+  --c-primary-press: #316648;
+  --c-on-primary: #fafcf8;
+  --c-primary-soft: #e1ecdc;
+  --c-deep: #23302a;
+  --c-on-deep: #fafcf8;
+}
+html[data-mood='falooda'] {
+  --c-bg: #fbf2f2;
+  --c-surface: #fffafa;
+  --c-ink: #33252a;
+  --c-muted: #7a636b;
+  --c-line: #f0dfe2;
+  --c-primary: #b8456a;
+  --c-primary-press: #993756;
+  --c-on-primary: #fffafa;
+  --c-primary-soft: #f7e3e8;
+  --c-deep: #33252a;
+  --c-on-deep: #fffafa;
+}
+html[data-mood='coconut'] {
+  --c-bg: #eef5f4;
+  --c-surface: #f9fcfc;
+  --c-ink: #1f2f33;
+  --c-muted: #586f73;
+  --c-line: #d6e5e3;
+  --c-primary: #1f7a80;
+  --c-primary-press: #186469;
+  --c-on-primary: #f9fcfc;
+  --c-primary-soft: #d9ebe9;
+  --c-deep: #1f2f33;
+  --c-on-deep: #f9fcfc;
+}
+
+/* Night moods share these: light verdict colours on dark, tinted dark paper for posters. */
+html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk'], [data-mood='kokum']) {
+  color-scheme: dark;
+  --c-go: #86d98a;
+  --c-go-soft: #1f3324;
+  --c-skip: #ff8a80;
+  --c-skip-soft: #3a2220;
+  --c-onlyfor: #f3c467;
+  --c-onlyfor-soft: #352a17;
+  --c-veg: #86d98a;
+  --c-following-bg: #22304a;
+  --c-following-fg: #a9c3f2;
+  --c-public-bg: #2c2c2c;
+  --c-public-fg: #cfcfcf;
+  --c-warn: #ffb27a;
+  --c-focus: #8db4ff;
+  --c-edge: #000;
+  --c-sun: #f3c467;
+  --c-tint-green: #1f3324;
+  --c-tint-red: #3a2220;
+  --c-tint-amber: #352a17;
+  --c-tint-rose: #3a2422;
+  --c-tint-sand: #31281d;
+  --c-tint-sun: #3a3016;
+  --c-tint-pink: #3a2230;
+  --c-tint-blue: #222a3d;
+  --c-tint-peach: #3a2a1b;
+  --c-tint-cream: #2c261f;
+}
+html[data-mood='chai'] {
+  --c-bg: #17120e;
+  --c-surface: #211913;
+  --c-ink: #f2e4d0;
+  --c-muted: #b09a82;
+  --c-line: #33281f;
+  --c-primary: #ffb547;
+  --c-primary-press: #ffc66e;
+  --c-on-primary: #1a130d;
+  --c-primary-soft: #33281f;
+  --c-deep: #2a2019;
+  --c-on-deep: #f2e4d0;
+}
+html[data-mood='monsoon'] {
+  --c-bg: #161b20;
+  --c-surface: #1e252c;
+  --c-ink: #e3e9ee;
+  --c-muted: #95a3af;
+  --c-line: #2c353e;
+  --c-primary: #e6b450;
+  --c-primary-press: #efc570;
+  --c-on-primary: #161b20;
+  --c-primary-soft: #2c353e;
+  --c-deep: #232c34;
+  --c-on-deep: #e3e9ee;
+}
+html[data-mood='dusk'] {
+  --c-bg: #15142a;
+  --c-surface: #1e1c38;
+  --c-ink: #ece8f7;
+  --c-muted: #a39fc2;
+  --c-line: #2d2a4d;
+  --c-primary: #ff9e5e;
+  --c-primary-press: #ffb27d;
+  --c-on-primary: #15142a;
+  --c-primary-soft: #2d2a4d;
+  --c-deep: #24224a;
+  --c-on-deep: #ece8f7;
+}
+html[data-mood='kokum'] {
+  --c-bg: #1b1218;
+  --c-surface: #251a22;
+  --c-ink: #f3e4ec;
+  --c-muted: #b799aa;
+  --c-line: #3a2833;
+  --c-primary: #ff7aa8;
+  --c-primary-press: #ff98bc;
+  --c-on-primary: #1b1218;
+  --c-primary-soft: #3a2833;
+  --c-deep: #2e2029;
+  --c-on-deep: #f3e4ec;
+}
+/* Night moods: the paper grain would read as dust on dark; keep only a faint warm glow. */
+html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk'], [data-mood='kokum']) body {
+  background-image: radial-gradient(circle at 100% 0%, rgb(255 200 120 / 0.05) 0, transparent 40%);
+}
+/* Larger text, for anyone who wants it (a per-user setting, any mood). */
+html[data-size='large'] {
+  font-size: 112.5%;
 }

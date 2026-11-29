@@ -258,7 +258,7 @@ export default function DiscoverPage(props: PageProps<'/discover'>) {
       {/* Phones reach Explore from here (wider screens have it in the side menu). */}
       <Link
         href="/explore"
-        className="sk-ink-card mt-4 flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[#fbf3e6] md:hidden"
+        className="sk-ink-card mt-4 flex min-h-16 items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-on-deep md:hidden"
       >
         <ExploreIcon size={26} className="text-sun shrink-0" />
         <span className="min-w-0 flex-1">

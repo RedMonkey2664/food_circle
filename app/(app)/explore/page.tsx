@@ -43,27 +43,32 @@ const COLLECTIONS: Array<{
     key: 'cafe',
     href: exploreHref({ type: 'cafe' }),
     sticker: 'toast',
-    tone: 'bg-[#f3e3c8]',
+    tone: 'bg-tint-sand',
   },
-  { key: 'street', href: exploreHref({ type: 'street_stall' }), sticker: 'fries', tone: 'bg-sun' },
-  { key: 'veg', href: exploreHref({ veg: true }), sticker: 'sunflower', tone: 'bg-[#dcefd9]' },
+  {
+    key: 'street',
+    href: exploreHref({ type: 'street_stall' }),
+    sticker: 'fries',
+    tone: 'bg-tint-sun',
+  },
+  { key: 'veg', href: exploreHref({ veg: true }), sticker: 'sunflower', tone: 'bg-tint-green' },
   {
     key: 'udupi',
     href: exploreHref({ cuisine: 'udupi' }),
     sticker: 'pancakes',
-    tone: 'bg-[#fbe3c4]',
+    tone: 'bg-tint-peach',
   },
   {
     key: 'sweet',
     href: exploreHref({ type: 'bakery' }),
     sticker: 'cheesecake',
-    tone: 'bg-[#f9dfe8]',
+    tone: 'bg-tint-pink',
   },
   {
     key: 'late',
     href: exploreHref({ type: 'bar' }),
     sticker: 'vinyl',
-    tone: 'bg-ink text-[#fbf3e6]',
+    tone: 'bg-deep text-on-deep',
   },
 ];
 
@@ -75,9 +80,7 @@ function Chip({ href, on, children }: { href: string; on: boolean; children: Rea
       scroll={false}
       className={cn(
         'flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-(--dur-tap)',
-        on
-          ? 'border-ink bg-ink text-[#fbf3e6]'
-          : 'border-line bg-surface text-ink hover:border-muted',
+        on ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink hover:border-muted',
       )}
     >
       {children}
@@ -281,7 +284,7 @@ async function Results({ city, f }: { city: string; f: ExploreFilters }) {
             {page.more ? (
               <Link
                 href={exploreHref({ ...f, page: f.page + 1 })}
-                className="bg-ink flex min-h-11 items-center rounded-[var(--radius-button)] px-4 font-semibold text-[#fbf3e6]"
+                className="bg-ink text-bg flex min-h-11 items-center rounded-[var(--radius-button)] px-4 font-semibold"
               >
                 {t.next} →
               </Link>

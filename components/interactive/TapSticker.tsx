@@ -37,7 +37,7 @@ export function TapSticker({ name, children }: { name: string; children: ReactNo
       {say ? (
         <span
           role="status"
-          className="sk-bubble absolute top-1 right-[calc(100%+6px)] z-20 w-max max-w-[11rem] rounded-2xl rounded-tr-sm bg-[#161412] px-3 py-2 text-xs font-semibold text-[#fbf3e6] shadow-lg"
+          className="sk-bubble absolute top-1 right-[calc(100%+6px)] z-20 w-max max-w-[11rem] rounded-2xl rounded-tr-sm bg-deep px-3 py-2 text-xs font-semibold text-on-deep shadow-lg"
         >
           {say}
         </span>

@@ -28,7 +28,7 @@ export function AchievementGrid({
               label={`${a.name}. ${copy.interactive.flipHint}`}
               className="h-full"
               back={
-                <div className="sk-ink-card flex h-full items-center gap-4 rounded-[var(--radius-card)] p-3 text-[#fbf3e6]">
+                <div className="sk-ink-card flex h-full items-center gap-4 rounded-[var(--radius-card)] p-3 text-on-deep">
                   <span
                     aria-hidden
                     className="flex size-14 shrink-0 items-center justify-center rounded-full text-3xl"

@@ -12,14 +12,14 @@ export function ProgressCard({ progress, link = true }: { progress: Progress; li
   return (
     <section
       data-reveal="flip"
-      className="sk-ink-card relative overflow-hidden rounded-[var(--radius-card)] p-4 text-[#fbf3e6]"
+      className="sk-ink-card relative overflow-hidden rounded-[var(--radius-card)] p-4 text-on-deep"
     >
       <div className="flex items-baseline justify-between gap-2">
         <p className="font-display text-sun text-xl font-semibold">{t.level(progress.level)}</p>
         {link ? (
           <Link
             href="/achievements"
-            className="text-sm font-semibold text-[#fbf3e6] underline-offset-4 hover:underline"
+            className="text-sm font-semibold text-on-deep underline-offset-4 hover:underline"
           >
             {t.seeAll} ›
           </Link>

@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FoodRing } from '@/components/feed/FoodRing';
 import { RingPicker } from '@/components/feed/RingPicker';
+import { ThemePicker } from '@/components/theme/ThemePicker';
+import { myThemePrefs } from '@/lib/data/theme';
+import { DEFAULT_THEME } from '@/lib/domain/moods';
 import { isRing, ringFor } from '@/lib/domain/rings';
 import { ProfileGrid } from '@/components/feed/ProfileGrid';
 import { signOut } from '@/lib/actions/auth';
@@ -50,12 +53,13 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
   const isSelf = profile.id === me.id;
   // Lazy taste-match refresh on profile view (P2-03).
   if (!isSelf) await refreshMyTasteMatches();
-  const [stats, graph, visits, badges, progress] = await Promise.all([
+  const [stats, graph, visits, badges, progress, theme] = await Promise.all([
     profileStats(profile.id),
     myGraph(),
     recentVisitsBy(profile.id, 30).then(withDetails),
     achievements(profile.id),
     isSelf ? myProgress() : Promise.resolve(null),
+    isSelf ? myThemePrefs(me.id) : Promise.resolve(null),
   ]);
   const earned = badges.filter((b) => b.earnedAt !== null);
   // Settings for your own profile only: push needs both VAPID keys configured.
@@ -222,8 +226,17 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
 
       {isSelf ? (
         <section
-          id="story-ring"
+          id="look"
           className="border-line bg-surface mt-8 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
+        >
+          <ThemePicker initial={theme ?? DEFAULT_THEME} />
+        </section>
+      ) : null}
+
+      {isSelf ? (
+        <section
+          id="story-ring"
+          className="border-line bg-surface mt-4 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
         >
           <RingPicker
             userId={profile.id}

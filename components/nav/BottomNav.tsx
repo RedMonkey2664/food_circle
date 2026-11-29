@@ -42,7 +42,7 @@ function BottomNavView({ pathname, me }: { pathname: string | null; me: NavMe })
           <CircleOpenLink
             href="/log"
             aria-label={copy.nav.log}
-            className="bg-primary text-on-primary flex h-9 w-12 items-center justify-center rounded-[12px] shadow-[0_3px_0_var(--c-ink)] transition-[translate,box-shadow] duration-(--dur-tap) active:translate-y-[2px] active:shadow-[0_1px_0_var(--c-ink)]"
+            className="bg-primary text-on-primary flex h-9 w-12 items-center justify-center rounded-[12px] shadow-[0_3px_0_var(--c-edge)] transition-[translate,box-shadow] duration-(--dur-tap) active:translate-y-[2px] active:shadow-[0_1px_0_var(--c-edge)]"
           >
             <PlusIcon size={22} strokeWidth={2.8} />
           </CircleOpenLink>

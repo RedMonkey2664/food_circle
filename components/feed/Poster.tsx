@@ -4,9 +4,9 @@ import { VERDICT_LABEL, type Verdict } from '@/lib/domain/verdict';
 
 /** Paper and ink per verdict (text always says the verdict too; colour is never the only cue). */
 export const POSTER: Record<Verdict, { paper: string; ink: string; dots: string }> = {
-  go: { paper: 'bg-[#dcefd9]', ink: 'text-go', dots: 'rgb(21 128 61 / 0.16)' },
-  skip: { paper: 'bg-[#f9dedb]', ink: 'text-skip', dots: 'rgb(201 42 42 / 0.15)' },
-  only_for: { paper: 'bg-[#fbecc8]', ink: 'text-onlyfor', dots: 'rgb(161 98 7 / 0.16)' },
+  go: { paper: 'bg-tint-green', ink: 'text-go', dots: 'rgb(21 128 61 / 0.16)' },
+  skip: { paper: 'bg-tint-red', ink: 'text-skip', dots: 'rgb(201 42 42 / 0.15)' },
+  only_for: { paper: 'bg-tint-amber', ink: 'text-onlyfor', dots: 'rgb(161 98 7 / 0.16)' },
 };
 
 /**
@@ -76,7 +76,7 @@ export function Poster({
       >
         <span
           className={cn(
-            'inline-block border-current bg-white/40',
+            'bg-surface/40 inline-block border-current',
             tile ? 'rounded-[4px] border-2 px-1' : 'rounded-[10px] border-[3px] px-2.5 py-0.5',
           )}
         >

@@ -13,14 +13,14 @@ const t = copy.discoverPlaces;
 
 /** Paper colour behind the sticker when a place has no photo, by kind of place. */
 const PAPER: Record<PlaceType, string> = {
-  restaurant: 'bg-[#f8e1dc]',
-  cafe: 'bg-[#f3e3c8]',
-  street_stall: 'bg-[#fde7a6]',
-  bakery: 'bg-[#f9dfe8]',
-  sweet_shop: 'bg-[#f9dfe8]',
-  bar: 'bg-[#dfe5f5]',
-  attraction: 'bg-[#e6efe4]',
-  other: 'bg-[#efe6d8]',
+  restaurant: 'bg-tint-rose',
+  cafe: 'bg-tint-sand',
+  street_stall: 'bg-tint-sun',
+  bakery: 'bg-tint-pink',
+  sweet_shop: 'bg-tint-pink',
+  bar: 'bg-tint-blue',
+  attraction: 'bg-tint-green',
+  other: 'bg-tint-cream',
 };
 
 /** Each tier on its own pill, in its own colours: never a blended score (CLAUDE.md rule 1). */

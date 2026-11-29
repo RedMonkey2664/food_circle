@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { DM_Sans, Fraunces, Inter, Young_Serif } from 'next/font/google';
 import { Suspense } from 'react';
 import { preconnect } from 'react-dom';
 import { RegisterSW } from '@/components/pwa/RegisterSW';
 import { Telemetry } from '@/components/pwa/Telemetry';
 import { APP_NAME, APP_TAGLINE } from '@/lib/config';
+import { themeBootScript } from '@/lib/domain/moods';
 import './globals.css';
 
 // Self-hosted at build time by next/font: no runtime request to Google, no layout shift.
@@ -14,6 +15,21 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
   display: 'swap',
   axes: ['opsz', 'SOFT'],
+});
+// The mood fonts (app/globals.css html[data-mood]). Not preloaded: they download only when a
+// mood is on, so the default look costs nothing extra on slow data.
+const youngSerif = Young_Serif({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-youngserif',
+  display: 'swap',
+  preload: false,
+});
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dmsans',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -43,7 +59,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   preconnect('https://tiles.openfreemap.org', { crossOrigin: 'anonymous' });
   preconnect('https://lh3.googleusercontent.com');
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${fraunces.variable} ${youngSerif.variable} ${dmSans.variable}`}
+      // The boot script below sets data-mood / data-size before hydration.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Paint in the user's saved mood from the first frame (no flash of the default look). */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+      </head>
       <body className="bg-bg text-ink min-h-dvh antialiased">
         {children}
         <RegisterSW />

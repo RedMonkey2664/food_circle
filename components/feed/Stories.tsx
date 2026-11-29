@@ -390,7 +390,7 @@ function StoryViewer({
               }}
               className={cn(
                 'flex size-11 items-center justify-center rounded-full border-2 text-xl',
-                isSaved ? 'border-sun bg-sun text-ink' : 'border-white/70 text-white',
+                isSaved ? 'border-sun bg-sun text-[#161412]' : 'border-white/70 text-white',
               )}
             >
               <span aria-hidden className={isSaved ? 'sk-pop inline-block' : undefined}>

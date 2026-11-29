@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { fail, fromDbError, type ActionResult } from '@/lib/domain/errors';
 import { safeNextPath } from '@/lib/domain/redirect';
 import { onboardingFromForm, onboardingInput, usernameSchema } from '@/lib/validation/onboarding';
+import { themePrefsSchema } from '@/lib/domain/moods';
 import { RINGS } from '@/lib/domain/rings';
 import { createClient } from '@/lib/supabase/server';
 
@@ -67,5 +68,22 @@ export async function setStoryRing(raw: unknown): Promise<ActionResult<null>> {
     .eq('id', uid);
   if (error) return { ok: false, ...fromDbError(error) };
   revalidatePath('/', 'layout');
+  return { ok: true, data: null };
+}
+
+/** Save my look (mood, time-of-day switching, text size). Only my own row (RLS). */
+export async function setThemePrefs(raw: unknown): Promise<ActionResult<null>> {
+  const parsed = themePrefsSchema.safeParse(raw);
+  if (!parsed.success) return fail('invalid_input');
+  const p = parsed.data;
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return fail('not_authenticated');
+  const { error } = await supabase
+    .from('profiles')
+    .update({ ui_mode: p.mode, ui_mood: p.mood, ui_day: p.day, ui_night: p.night, ui_size: p.size })
+    .eq('id', uid);
+  if (error) return { ok: false, ...fromDbError(error) };
   return { ok: true, data: null };
 }

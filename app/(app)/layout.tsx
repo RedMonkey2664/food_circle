@@ -6,13 +6,21 @@ import { PullToScoop } from '@/components/interactive/PullToScoop';
 import { Toaster } from '@/components/interactive/Toast';
 import { BottomNav, BottomNavStatic } from '@/components/nav/BottomNav';
 import { SideNav, SideNavStatic } from '@/components/nav/SideNav';
+import { ThemeSync } from '@/components/theme/ThemeSync';
 import { requireOnboardedUser, requireUser } from '@/lib/auth';
+import { myThemePrefs } from '@/lib/data/theme';
 
 // Session guard. The shell (nav, column) prerenders instantly; the session check streams in
 // behind Suspense (Cache Components). Signed-out users are redirected to /login.
 async function AuthGate({ children }: { children: React.ReactNode }) {
   await requireOnboardedUser();
   return <>{children}</>;
+}
+
+/** Applies the signed-in user's saved mood (and keeps it in step with the clock). */
+async function ThemeFromAccount() {
+  const me = await requireUser();
+  return <ThemeSync saved={await myThemePrefs(me.id)} />;
 }
 
 /** The bottom bar with your own photo on the "Me" tab. */
@@ -53,6 +61,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       </Suspense>
       <Suspense fallback={null}>
         <RouteSettled />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ThemeFromAccount />
       </Suspense>
       <Toaster />
       <BackToTop />

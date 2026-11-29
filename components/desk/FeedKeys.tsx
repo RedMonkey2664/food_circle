@@ -86,7 +86,7 @@ export function FeedKeys() {
         role="dialog"
         aria-modal="false"
         aria-label={t.shortcuts}
-        className="sk-palette-in sk-ink-card relative w-full max-w-sm rounded-[18px] p-6 text-[#fbf3e6]"
+        className="sk-palette-in sk-ink-card relative w-full max-w-sm rounded-[18px] p-6 text-on-deep"
       >
         <h2 className="font-display text-sun text-2xl font-semibold">{t.shortcuts}</h2>
         <dl className="mt-4 space-y-2.5">
