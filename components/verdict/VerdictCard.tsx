@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/social/Avatar';
 import { Card } from '@/components/ui/Card';
+import { copy } from '@/lib/copy';
 import { DoubleTapSave } from '@/components/interactive/DoubleTapSave';
 import type { Tier } from '@/lib/domain/tiers';
 import { visitAge } from '@/lib/domain/time';
@@ -86,7 +87,16 @@ export function VerdictCard({ data }: { data: VerdictCardData }) {
               compact
             />
           ) : data.ownVisibility ? (
-            <span className="text-muted text-xs">{VISIBILITY_LABEL[data.ownVisibility]}</span>
+            <span className="flex items-center gap-3">
+              <span className="text-muted text-xs">{VISIBILITY_LABEL[data.ownVisibility]}</span>
+              <Link
+                href={`/visit/${data.visitId}`}
+                aria-label={copy.review.editVisitLabel(data.place?.name ?? '')}
+                className="text-primary -my-2 flex min-h-11 items-center text-xs font-semibold"
+              >
+                {copy.review.editVisit} ›
+              </Link>
+            </span>
           ) : null}
         </div>
         {data.details ? <VerdictDetails details={data.details} /> : null}

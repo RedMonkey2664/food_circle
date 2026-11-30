@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { DeleteVisit } from '@/components/review/DeleteVisit';
 import { MemoryEditor } from '@/components/review/MemoryEditor';
 import { ReviewEditor } from '@/components/review/ReviewEditor';
 import { VerdictLabel } from '@/components/verdict/VerdictLabel';
@@ -105,6 +106,10 @@ async function VisitEditor({ params }: { params: PageProps<'/visit/[id]'>['param
           }}
         />
       </section>
+
+      <div className="mt-6 mb-4">
+        <DeleteVisit visitId={id} />
+      </div>
     </>
   );
 }

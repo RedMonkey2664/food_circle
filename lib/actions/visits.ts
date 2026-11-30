@@ -126,3 +126,37 @@ export async function afterLogSuggestions(
     othersCount: rows[0]?.others_count ?? 0,
   };
 }
+
+/**
+ * Delete one of your own visits completely: the verdict, review, dishes, memory, companions
+ * and photos (rows cascade in the database; RLS lets only the author delete). Scoring and
+ * badges recompute through the existing trigger, so its points go too.
+ */
+export async function deleteVisit(visitId: unknown): Promise<ActionResult<{ placeId: string }>> {
+  const id = z.uuid().safeParse(visitId);
+  if (!id.success) return fail('invalid_input');
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return fail('not_authenticated');
+  // Photo files live in Storage, outside the cascade: note them before the rows go.
+  const { data: photos } = await supabase
+    .from('visit_photos')
+    .select('storage_path')
+    .eq('visit_id', id.data);
+  const { data: gone, error } = await supabase
+    .from('visits')
+    .delete()
+    .eq('id', id.data)
+    .eq('user_id', user.id)
+    .select('place_id');
+  if (error) return { ok: false, ...fromDbError(error) };
+  const placeId = gone?.[0]?.place_id;
+  if (!placeId) return fail('not_found');
+  const paths = (photos ?? []).map((p) => p.storage_path);
+  if (paths.length) await supabase.storage.from('review-photos').remove(paths);
+  revalidatePath(`/place/${placeId}`);
+  revalidatePath('/', 'layout');
+  return { ok: true, data: { placeId } };
+}
