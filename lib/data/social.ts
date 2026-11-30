@@ -91,3 +91,17 @@ export async function searchPeople(query: string, viewerId: string): Promise<Per
     .limit(20);
   return (data ?? []).map(toPerson);
 }
+
+/**
+ * Someone's friends, by Instagram rules (enforced in the database, get_friends_of): anyone
+ * signed in sees a public account's friends; a private account's are visible only to its
+ * friends and accepted followers. Null when the viewer isn't allowed to see them.
+ */
+export async function friendsOf(userId: string): Promise<Person[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_friends_of', { p_user: userId });
+  if (error) return null;
+  return (data ?? []).map((p) =>
+    toPerson({ ...p, username: String(p.username) } as ProfileRow),
+  );
+}

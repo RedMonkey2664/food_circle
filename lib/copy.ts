@@ -156,6 +156,27 @@ export const copy = {
       help: 'Show this list',
     },
   },
+  privacy: {
+    title: 'Account privacy',
+    public: 'Public',
+    private: 'Private',
+    publicHint:
+      'Anyone on SKOOP can follow you and see your friends list. You still choose who sees each verdict.',
+    privateHint:
+      'People need your approval to follow you. Only your friends and approved followers see your friends list and your follower posts.',
+    nowPublic: 'Your account is public. Anyone waiting to follow you was approved.',
+    nowPrivate: 'Your account is private. New followers need your approval.',
+    failed: 'Could not change your privacy. Try again.',
+    manageFollowers: 'Manage followers (only you see this)',
+  },
+  friendList: {
+    yours: 'Your friends',
+    theirs: (name: string) => `${name}'s friends`,
+    empty: 'No friends here yet.',
+    privateTitle: 'This account is private.',
+    privateBody: 'Follow or become friends to see who they eat with.',
+    you: 'You',
+  },
   mapGame: {
     level: (n: number) => `Lv ${n}`,
     beenCount: (n: number) => `${n} places you've been`,
@@ -653,6 +674,7 @@ export const copy = {
       friends: 'friends',
       followers: 'followers',
       following: 'following',
+      badges: 'badges',
     },
     match: (rate: number, shared: number) => `${Math.round(rate)}% taste match (${shared} places)`,
     privateTitle: 'This account is private.',

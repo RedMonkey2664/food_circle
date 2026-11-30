@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FoodRing } from '@/components/feed/FoodRing';
 import { RingPicker } from '@/components/feed/RingPicker';
 import { ThemePicker } from '@/components/theme/ThemePicker';
+import { PrivacySwitch } from '@/components/settings/PrivacySwitch';
 import { myThemePrefs } from '@/lib/data/theme';
 import { DEFAULT_THEME } from '@/lib/domain/moods';
 import { isRing, ringFor } from '@/lib/domain/rings';
@@ -101,23 +102,14 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
             <Avatar name={profile.displayName} url={profile.avatarUrl} size={80} />
           </FoodRing>
         )}
-        <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-1">
           <Stat value={stats.placesVisible} label={t.stats.places} />
           <Stat
             value={stats.friends}
             label={t.stats.friends}
-            href={isSelf ? '/friends' : undefined}
+            href={canSeeEntries ? `${listBase}/friends` : undefined}
           />
-          <Stat
-            value={stats.followers}
-            label={t.stats.followers}
-            href={isSelf ? `${listBase}/followers` : undefined}
-          />
-          <Stat
-            value={stats.following}
-            label={t.stats.following}
-            href={isSelf ? `${listBase}/following` : undefined}
-          />
+          <Stat value={earned.length} label={t.stats.badges} />
         </div>
       </header>
 
@@ -225,9 +217,15 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
       </section>
 
       {isSelf ? (
+        <section className="border-line bg-surface mt-8 rounded-[var(--radius-card)] border p-4">
+          <PrivacySwitch initial={profile.isPrivate} username={profile.username} />
+        </section>
+      ) : null}
+
+      {isSelf ? (
         <section
           id="look"
-          className="border-line bg-surface mt-8 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
+          className="border-line bg-surface mt-4 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
         >
           <ThemePicker initial={theme ?? DEFAULT_THEME} />
         </section>

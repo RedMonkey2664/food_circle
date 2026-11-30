@@ -19,5 +19,7 @@ export const saveReviewInput = z.object({
 });
 export type SaveReviewInput = z.infer<typeof saveReviewInput>;
 
-/** {author}/{visit}/{uuid}.webp, as the storage policy and the photo guard expect. */
-export const photoPath = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/);
+/** {author}/{visit}/{uuid}.webp (or .jpg from iPhones), as the storage policy and guard expect. */
+export const photoPath = z
+  .string()
+  .regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg)$/);

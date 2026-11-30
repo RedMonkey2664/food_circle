@@ -11,7 +11,7 @@ import { createClient } from '@/lib/supabase/client';
 export type GridPhoto = { path: string; url: string };
 
 /**
- * Photo picker + grid for a visit. Compresses in the browser (WebP, <= 1280 px, < 300 KB,
+ * Photo picker + grid for a visit. Compresses in the browser (WebP, or JPEG on iPhone; <= 1280 px, < 300 KB,
  * metadata stripped), uploads into the author's own folder, then records the row.
  * `kind`: review photos follow the verdict's audience; memory photos follow the memory's.
  */
@@ -42,11 +42,11 @@ export function PhotoGrid({
     const supabase = createClient();
     try {
       for (const file of [...files].slice(0, max - photos.length)) {
-        const { blob, width, height } = await compressPhoto(file);
-        const path = `${userId}/${visitId}/${crypto.randomUUID()}.webp`;
+        const { blob, width, height, type, ext } = await compressPhoto(file);
+        const path = `${userId}/${visitId}/${crypto.randomUUID()}.${ext}`;
         const up = await supabase.storage
           .from('review-photos')
-          .upload(path, blob, { contentType: 'image/webp', upsert: false });
+          .upload(path, blob, { contentType: type, upsert: false });
         if (up.error) throw up.error;
         const r = await addPhoto({ visitId, path, width, height, kind });
         if (!r.ok) throw new Error(r.message);

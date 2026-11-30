@@ -898,6 +898,11 @@ isOneToOne: false
               "avatar_url": string,"display_name": string,"follow_state": string,"home_area": string,"is_private": boolean,"match_rate": number,"score": number,"shared_places": number,"user_id": string,"username": string
             }[]
                            },
+"get_friends_of":
+{ Args: { "p_user": string }; Returns: {
+              "avatar_url": string,"display_name": string,"id": string,"is_private": boolean,"username": string
+            }[]
+                           },
 "get_group_members":
 { Args: { "p_group": string }; Returns: {
               "avatar_url": string,"display_name": string,"joined_at": string,"role": Database["public"]['Enums']["group_role"],"user_id": string,"username": string

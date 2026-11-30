@@ -87,3 +87,24 @@ export async function setThemePrefs(raw: unknown): Promise<ActionResult<null>> {
   if (error) return { ok: false, ...fromDbError(error) };
   return { ok: true, data: null };
 }
+
+/**
+ * Public or private account (only your own, RLS + column grant). Going public approves anyone
+ * still waiting on a follow request, like Instagram (database trigger
+ * profiles_accept_pending_when_public).
+ */
+export async function setAccountPrivate(raw: unknown): Promise<ActionResult<null>> {
+  const parsed = z.boolean().safeParse(raw);
+  if (!parsed.success) return fail('invalid_input');
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return fail('not_authenticated');
+  const { error } = await supabase
+    .from('profiles')
+    .update({ is_private: parsed.data })
+    .eq('id', uid);
+  if (error) return { ok: false, ...fromDbError(error) };
+  revalidatePath('/', 'layout');
+  return { ok: true, data: null };
+}
