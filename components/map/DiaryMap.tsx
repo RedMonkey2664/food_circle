@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExplorePlace } from '@/app/api/places/in-view/route';
 import { toast } from '@/components/interactive/Toast';
 import { motionOK } from '@/components/motion/tokens';
+import { HereList } from '@/components/location/HereList';
+import { useLiveLocation, type LivePosition } from '@/components/location/useLiveLocation';
 import { CityPicker, NEAR_EVENT, type NearEvent } from '@/components/place/CityPicker';
 import { setWantToGo } from '@/lib/actions/places';
 import { cn } from '@/lib/cn';
@@ -106,6 +108,14 @@ export function DiaryMap({
   );
   const cards = useRef<HTMLUListElement>(null);
   const fromMap = useRef(0); // when the map picked a card, ignore the scroll it causes
+  const live = useLiveLocation();
+  const L = copy.live;
+  const [follow, setFollow] = useState(true);
+  // "Skoop here": a snapshot of where you were when you tapped it.
+  const [here, setHere] = useState<{ key: number; position: LivePosition } | null>(null);
+  const liveOn = live.status === 'on' || live.status === 'finding';
+  // Looking at a chosen place or all your places pauses following; the 📍 button resumes it.
+  const following = liveOn && follow && !selected;
 
   useEffect(() => {
     const onNear = (e: Event) => {
@@ -213,6 +223,7 @@ export function DiaryMap({
 
   const switchMode = (m: Mode) => {
     setMode(m);
+    setFollow(false);
     setSelected(null);
     cards.current?.scrollTo({ left: 0 });
     if (m !== 'explore') {
@@ -257,8 +268,34 @@ export function DiaryMap({
     toast(g.quest(pick.name));
   };
 
-  const status =
-    mode !== 'explore'
+  const liveMsg =
+    live.status === 'finding'
+      ? L.finding
+      : live.status === 'denied'
+        ? L.denied
+        : live.status === 'unavailable'
+          ? L.unavailable
+          : live.status === 'unsupported'
+            ? L.unsupported
+            : null;
+
+  // 📍: off -> start following you; on but looking elsewhere -> follow again; following -> off.
+  const onLocate = () => {
+    navigator.vibrate?.(8);
+    if (!liveOn) {
+      setSelected(null);
+      setFollow(true);
+      live.start();
+    } else if (!following) {
+      setSelected(null);
+      setFollow(true);
+    } else live.stop();
+  };
+  const locateLabel = !liveOn ? L.start : following ? L.stop : L.recenter;
+
+  const status = liveMsg
+    ? liveMsg
+    : mode !== 'explore'
       ? null
       : tooWide
         ? t.exploreZoom
@@ -296,6 +333,9 @@ export function DiaryMap({
           focus={focus}
           fit={fit}
           glow={glow}
+          me={live.position}
+          follow={following}
+          onDragStart={() => setFollow(false)}
           selectedId={selected}
           onSelect={pickFromMap}
           bottomInset={list.length ? CARDS_HEIGHT : 0}
@@ -375,6 +415,21 @@ export function DiaryMap({
         >
           <button
             type="button"
+            onClick={onLocate}
+            aria-label={locateLabel}
+            aria-pressed={liveOn}
+            className={cn(
+              floating,
+              'flex size-12 items-center justify-center rounded-full text-xl transition-transform duration-(--dur-tap) active:scale-90',
+              following && 'border-[#1a73e8] ring-2 ring-[#1a73e8]',
+            )}
+          >
+            <span aria-hidden className={cn(liveOn && !following && 'opacity-60')}>
+              📍
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={sideQuest}
             aria-label={g.questButton}
             className={cn(
@@ -389,6 +444,7 @@ export function DiaryMap({
               type="button"
               onClick={() => {
                 setSelected(null);
+                setFollow(false);
                 setFit({
                   key: Date.now(),
                   points: allOwn.map((p) => ({ lat: p.lat, lng: p.lng })),
@@ -404,6 +460,60 @@ export function DiaryMap({
             </button>
           ) : null}
         </div>
+
+        {live.status === 'on' && live.position ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (!live.position) return;
+              navigator.vibrate?.(10);
+              setHere({ key: Date.now(), position: live.position });
+            }}
+            className="bg-primary text-on-primary absolute left-3 z-[2] flex min-h-12 items-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] transition-transform duration-(--dur-tap) active:scale-95"
+            style={{ bottom: (list.length ? CARDS_HEIGHT : 0) + 16 }}
+          >
+            <span aria-hidden>📍</span>
+            {L.skoopHere}
+          </button>
+        ) : null}
+
+        {here ? (
+          <div className="absolute inset-0 z-[3] flex flex-col justify-end">
+            <button
+              type="button"
+              aria-label={L.close}
+              onClick={() => setHere(null)}
+              className="absolute inset-0 bg-black/35"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="skoop-here-title"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setHere(null);
+              }}
+              className="bg-surface relative max-h-[75%] overflow-y-auto rounded-t-[22px] p-4 pb-6 shadow-[0_-12px_30px_-12px_rgb(0_0_0/0.5)]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 id="skoop-here-title" className="font-display text-xl font-semibold">
+                    {L.hereTitle}
+                  </h2>
+                  <p className="text-muted text-xs">{L.hereHint}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHere(null)}
+                  aria-label={L.close}
+                  className="border-line flex size-11 shrink-0 items-center justify-center rounded-full border text-lg"
+                >
+                  <span aria-hidden>✕</span>
+                </button>
+              </div>
+              <HereList key={here.key} position={here.position} />
+            </div>
+          </div>
+        ) : null}
 
         {/* Bottom: swipeable cards, joined to the pins. */}
         {list.length ? (

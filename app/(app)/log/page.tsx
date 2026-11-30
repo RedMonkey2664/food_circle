@@ -2,6 +2,7 @@ import type { Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CircleCloseLink } from '@/components/motion/CircleLink';
+import { NearbyPlaces } from '@/components/location/NearbyPlaces';
 import { PlaceSearch } from '@/components/place/PlaceSearch';
 import { CloseIcon } from '@/components/ui/icons';
 import { LogSheet } from '@/components/verdict/LogSheet';
@@ -44,6 +45,8 @@ async function LogContent({ searchParams }: { searchParams: PageProps<'/log'>['s
           <div className="-mt-3">
             <PlaceSearch mode="log" action="/log" initialQuery={query} initialResults={results} />
           </div>
+          {/* Scoop where you are without typing (location only on this tap). */}
+          {query ? null : <NearbyPlaces />}
         </section>
       </>
     );

@@ -1099,3 +1099,43 @@ html[data-size='large'] {
     transition: none;
   }
 }
+
+/* Live location (MapView `me`): you, as a blue dot with a soft pulse, the universal
+   "this is you" marker. Blue on purpose, in every mood: it must never look like a place pin. */
+.sk-me {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.sk-me-dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+}
+.sk-me-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgb(26 115 232 / 0.35);
+  animation: sk-me-pulse 2s var(--ease-out) infinite;
+}
+@keyframes sk-me-pulse {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-me-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

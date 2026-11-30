@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MAP_STYLE_URL, MUMBAI_CENTER } from '@/lib/config';
 import { DUR_MS, motionOK } from '@/components/motion/tokens';
 import type { MapCard } from '@/lib/domain/mapCard';
+import { copy } from '@/lib/copy';
 
 export type MapPin = {
   id: string;
@@ -174,9 +175,43 @@ type Props = {
   glow?: { lat: number; lng: number }[];
   /** One-finger panning (a full-screen map). Default: two fingers, so the page can scroll. */
   oneFinger?: boolean;
+  /** Live location (only after the person switched it on): a blue dot and accuracy ring. */
+  me?: { lat: number; lng: number; accuracy: number } | null;
+  /** Keep the camera on `me` as it moves. Dragging the map calls `onDragStart`. */
+  follow?: boolean;
+  onDragStart?: () => void;
   className?: string;
   ariaLabel: string;
 };
+
+/** A circle of `radiusM` metres around a point, as a GeoJSON polygon (the accuracy ring). */
+function circlePolygon(lat: number, lng: number, radiusM: number) {
+  const coords: [number, number][] = [];
+  const dLat = radiusM / 111_320;
+  const dLng = radiusM / (111_320 * Math.cos((lat * Math.PI) / 180));
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * 2 * Math.PI;
+    coords.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+  }
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [coords] },
+  };
+}
+
+function meElement(label: string): HTMLDivElement {
+  const el = document.createElement('div');
+  el.className = 'sk-me';
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', label);
+  const pulse = document.createElement('span');
+  pulse.className = 'sk-me-pulse';
+  const dot = document.createElement('span');
+  dot.className = 'sk-me-dot';
+  el.append(pulse, dot);
+  return el;
+}
 
 /**
  * MapLibre map with OSM-based tiles (no paid key). The library loads only when this
@@ -195,9 +230,15 @@ export function MapView({
   fit = null,
   glow,
   oneFinger = false,
+  me = null,
+  follow = false,
+  onDragStart,
   className,
   ariaLabel,
 }: Props) {
+  const meMarker = useRef<Marker | null>(null);
+  const meSeen = useRef(false);
+  const onDragRef = useRef(onDragStart);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -221,7 +262,8 @@ export function MapView({
     onSelectRef.current = onSelect;
     insetRef.current = bottomInset;
     selectedRef.current = selectedId;
-  }, [onPick, onViewChange, onSave, onSelect, bottomInset, selectedId]);
+    onDragRef.current = onDragStart;
+  }, [onPick, onViewChange, onSave, onSelect, bottomInset, selectedId, onDragStart]);
 
   // Fly to a newly chosen city / "near me".
   useEffect(() => {
@@ -259,6 +301,7 @@ export function MapView({
           onPickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng });
           onSelectRef.current?.(null);
         });
+        m.on('dragstart', () => onDragRef.current?.());
         const report = (byUser = true) => {
           const b = m.getBounds();
           onViewRef.current?.(
@@ -465,6 +508,56 @@ export function MapView({
       },
     });
   }, [glow, ready]);
+
+  // Live location: the blue dot, its accuracy ring, and (when following) the camera.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    let cancelled = false;
+    const RING = 'sk-me-accuracy';
+    if (!me) {
+      meMarker.current?.remove();
+      meMarker.current = null;
+      meSeen.current = false;
+      if (m.getLayer(RING)) m.removeLayer(RING);
+      if (m.getSource(RING)) m.removeSource(RING);
+      return;
+    }
+    const ring = circlePolygon(me.lat, me.lng, Math.min(me.accuracy, 2000));
+    const source = m.getSource(RING) as { setData?: (d: unknown) => void } | undefined;
+    if (source?.setData) source.setData(ring);
+    else {
+      m.addSource(RING, { type: 'geojson', data: ring });
+      m.addLayer({
+        id: RING,
+        type: 'fill',
+        source: RING,
+        paint: { 'fill-color': '#1a73e8', 'fill-opacity': 0.12 },
+      });
+    }
+    void import('maplibre-gl').then(({ default: ml }) => {
+      if (cancelled) return;
+      if (!meMarker.current) {
+        meMarker.current = new ml.Marker({ element: meElement(copy.live.you) })
+          .setLngLat([me.lng, me.lat])
+          .addTo(m);
+      } else meMarker.current.setLngLat([me.lng, me.lat]);
+      if (!follow) return;
+      const first = !meSeen.current;
+      meSeen.current = true;
+      m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+      // First fix: fly in to street level. After that, glide along without changing the zoom.
+      m.easeTo({
+        center: [me.lng, me.lat],
+        zoom: first ? Math.max(m.getZoom(), 16) : m.getZoom(),
+        offset: [0, -Math.round(insetRef.current / 2)],
+        duration: motionOK() ? (first ? DUR_MS.scene : 600) : 0,
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [me, follow, ready]);
 
   // Sync the draggable pick marker.
   useEffect(() => {

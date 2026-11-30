@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { MapView } from '@/components/map/MapView';
 import { Button } from '@/components/ui/Button';
 import { createPlace, type Candidate, type CreatePlaceInput } from '@/lib/actions/places';
@@ -38,8 +38,11 @@ const off = 'border-line bg-surface';
 export function AddPlaceForm({
   initialName,
   near = null,
+  autoLocate = false,
 }: {
   initialName: string;
+  /** Came from "Add it right here" (Skoop here): drop the pin where you are straight away. */
+  autoLocate?: boolean;
   /** The chosen city / near-me point: the map opens there. */
   near?: { lat: number; lng: number } | null;
 }) {
@@ -52,7 +55,7 @@ export function AddPlaceForm({
   const [cuisine, setCuisine] = useState('');
   const [candidates, setCandidates] = useState<Candidate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [locating, setLocating] = useState(false);
+  const [locating, setLocating] = useState(autoLocate);
   const [pending, start] = useTransition();
 
   // Location only on an explicit tap (CLAUDE.md: never request precise location unprompted).
@@ -71,6 +74,29 @@ export function AddPlaceForm({
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   }
+
+  // "Add it right here": the person just tapped that, so asking for the location is expected.
+  useEffect(() => {
+    if (!autoLocate) return;
+    if (!('geolocation' in navigator)) {
+      void Promise.resolve().then(() => {
+        setLocating(false);
+        setError(t.locationFailed);
+      });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setLocating(false);
+        setPin({ lat: p.coords.latitude, lng: p.coords.longitude });
+      },
+      () => {
+        setLocating(false);
+        setError(t.locationFailed);
+      },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 },
+    );
+  }, [autoLocate, t.locationFailed]);
 
   function submit(force: boolean) {
     setError(null);

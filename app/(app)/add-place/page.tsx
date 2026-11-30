@@ -8,12 +8,13 @@ import { PageTitle } from '@/components/brand/Sticker';
 export const metadata = { title: 'Add a place' };
 
 async function Form({ searchParams }: { searchParams: PageProps<'/add-place'>['searchParams'] }) {
-  const { name } = await searchParams;
+  const { name, here } = await searchParams;
   await requireOnboardedUser();
   return (
     <AddPlaceForm
       initialName={typeof name === 'string' ? name.slice(0, 120) : ''}
       near={await readNear()}
+      autoLocate={here === '1'}
     />
   );
 }

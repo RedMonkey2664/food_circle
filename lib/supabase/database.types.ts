@@ -983,6 +983,11 @@ isOneToOne: false
               "area_name": string,"cuisine_tags": (string)[],"diet_flags": (string)[],"lat": number,"lng": number,"name": string,"place_id": string,"status": Database["public"]['Enums']["place_status"],"type": Database["public"]['Enums']["place_type"]
             }[]
                            },
+"get_places_near":
+{ Args: { "p_lat": number,"p_limit"?: number,"p_lng": number,"p_radius_m"?: number }; Returns: {
+              "area_name": string,"been": boolean,"distance_m": number,"lat": number,"lng": number,"name": string,"place_id": string,"type": Database["public"]['Enums']["place_type"]
+            }[]
+                           },
 "get_profile_stats":
 { Args: { "p_user": string }; Returns: {
               "areas_visible": number,"followers": number,"following": number,"friends": number,"match_rate": number,"places_visible": number,"shared_places": number,"visits_visible": number

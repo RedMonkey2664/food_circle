@@ -1,5 +1,6 @@
 // All user-facing strings live here so Hinglish / i18n can be added later (CLAUDE.md).
 import { APP_NAME, APP_TAGLINE } from './config';
+import { formatDistance } from '@/lib/domain/distance';
 
 export const copy = {
   app: { name: APP_NAME, tagline: APP_TAGLINE },
@@ -196,7 +197,30 @@ export const copy = {
     emptyWant: 'Nothing saved yet. Explore and tap Save on places you like.',
     startExploring: 'Start exploring',
     privacy:
-      'The glow shows places you have logged. SKOOP never tracks where you are; Near me is used only when you tap it.',
+      'The glow shows places you have logged. Your live location is used only while the 📍 button is on, stays on this phone, and is never saved.',
+  },
+  live: {
+    start: 'Show my live location',
+    stop: 'Stop live location',
+    recenter: 'Follow me again',
+    finding: 'Finding you…',
+    you: 'You are here',
+    denied:
+      'Location is off for SKOOP. Allow it in your browser settings to see yourself on the map.',
+    unavailable: 'Could not find you right now. Try again outdoors or in a moment.',
+    unsupported: 'This browser cannot share your location.',
+    on: 'Live location on. Only you see it, and it is never saved.',
+    skoopHere: 'Skoop here',
+    hereTitle: 'Right around you',
+    hereHint: 'Places within a short walk. Tap one to log it.',
+    hereEmpty: 'No places on SKOOP right here yet.',
+    hereLoading: 'Looking around…',
+    hereFailed: 'Could not look around. Try again.',
+    addHere: 'Not listed? Add it right here',
+    nearbyButton: 'Places around me',
+    close: 'Close',
+    been: 'Been',
+    distance: formatDistance,
   },
   theme: {
     title: 'Your look',

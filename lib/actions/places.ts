@@ -213,3 +213,49 @@ export async function adminResolveSuggestion(
   revalidatePath('/admin/places/suggestions');
   return { ok: true, data: null };
 }
+
+const hereInput = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  radiusM: z.number().int().min(25).max(1000).optional(),
+});
+
+export type HerePlace = {
+  id: string;
+  name: string;
+  areaName: string | null;
+  type: (typeof PLACE_TYPES)[number];
+  distanceM: number;
+  been: boolean;
+};
+
+/**
+ * "Skoop here": places right around a live location (only after the person taps the location
+ * button). A server action (POST), so the point never lands in a URL or request log, and the
+ * database uses it for this one query without storing it.
+ */
+export async function placesHere(raw: unknown): Promise<ActionResult<{ places: HerePlace[] }>> {
+  const parsed = hereInput.safeParse(raw);
+  if (!parsed.success) return fail('invalid_input');
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_places_near', {
+    p_lat: parsed.data.lat,
+    p_lng: parsed.data.lng,
+    p_radius_m: parsed.data.radiusM ?? 250,
+    p_limit: 12,
+  });
+  if (error) return { ok: false, ...fromDbError(error) };
+  return {
+    ok: true,
+    data: {
+      places: (data ?? []).map((r) => ({
+        id: r.place_id,
+        name: r.name,
+        areaName: r.area_name,
+        type: r.type,
+        distanceM: r.distance_m,
+        been: r.been,
+      })),
+    },
+  };
+}
