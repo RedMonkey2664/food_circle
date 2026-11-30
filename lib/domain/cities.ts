@@ -118,5 +118,7 @@ export function parseNear(raw: string | undefined | null): Near | null {
 
 /** Rounded to 2 decimals (about 1 km) so a saved "near me" is never a precise location. */
 export function formatNear(n: Near): string {
-  return `${n.slug}|${n.lat.toFixed(2)},${n.lng.toFixed(2)}`;
+  // Near me keeps ~100 m (3 decimals) so "near" really means near; a city centre needs less.
+  const dp = n.slug === 'me' ? 3 : 2;
+  return `${n.slug}|${n.lat.toFixed(dp)},${n.lng.toFixed(dp)}`;
 }

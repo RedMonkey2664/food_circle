@@ -16,7 +16,12 @@ export type ExplorePlace = {
   city: string | null;
   /** A credited Wikimedia photo, when the place has one. */
   thumbUrl: string | null;
+  /** Near me only: how far away it is. */
+  distanceM?: number;
 };
+
+const COLUMNS =
+  'id, name, type, category, cuisine_tags, diet_flags, city, area:areas(name), media:place_media(thumb_url, position)';
 
 /**
  * One page of food places in a city, filtered. Reads the places table directly (readable by
@@ -30,9 +35,7 @@ export async function explorePlaces(
   const supabase = await createClient();
   let query = supabase
     .from('places')
-    .select(
-      'id, name, type, category, cuisine_tags, diet_flags, city, area:areas(name), media:place_media(thumb_url, position)',
-    )
+    .select(COLUMNS)
     .eq('city', city)
     .not('status', 'in', '(merged,closed)')
     .in('type', f.type ? [f.type] : [...EXPLORE_TYPES]);
@@ -63,5 +66,60 @@ export async function explorePlaces(
       city: r.city,
       thumbUrl: r.media?.[0]?.thumb_url ?? null,
     })),
+  };
+}
+
+/**
+ * Near me (2026-12-01): only places within `f.km` of the point, nearest first, same filters.
+ * The database picks and orders them (explore_near); the details come from the places table.
+ */
+export async function explorePlacesNear(
+  near: { lat: number; lng: number },
+  f: ExploreFilters,
+): Promise<{ places: ExplorePlace[]; more: boolean }> {
+  const supabase = await createClient();
+  const { data: hits, error } = await supabase.rpc('explore_near', {
+    p_lat: near.lat,
+    p_lng: near.lng,
+    p_radius_m: f.km * 1000,
+    p_types: f.type ? [f.type] : [...EXPLORE_TYPES],
+    ...(f.cuisine ? { p_cuisine: f.cuisine } : {}),
+    p_veg: f.veg,
+    ...(f.q ? { p_q: f.q } : {}),
+    p_limit: EXPLORE_PAGE_SIZE + 1, // one extra row tells us if there is a next page
+    p_offset: (f.page - 1) * EXPLORE_PAGE_SIZE,
+  });
+  if (error || !hits?.length) return { places: [], more: false };
+  const page = hits.slice(0, EXPLORE_PAGE_SIZE);
+  const { data } = await supabase
+    .from('places')
+    .select(COLUMNS)
+    .in(
+      'id',
+      page.map((h) => h.place_id),
+    )
+    .order('position', { referencedTable: 'place_media' })
+    .limit(1, { referencedTable: 'place_media' });
+  const byId = new Map((data ?? []).map((r) => [r.id, r]));
+  return {
+    more: hits.length > EXPLORE_PAGE_SIZE,
+    places: page.flatMap((h) => {
+      const r = byId.get(h.place_id);
+      if (!r) return [];
+      return [
+        {
+          id: r.id,
+          name: r.name,
+          type: r.type,
+          category: r.category,
+          cuisineTags: r.cuisine_tags,
+          dietFlags: r.diet_flags,
+          areaName: r.area?.name ?? null,
+          city: r.city,
+          thumbUrl: r.media?.[0]?.thumb_url ?? null,
+          distanceM: h.distance_m,
+        },
+      ];
+    }),
   };
 }

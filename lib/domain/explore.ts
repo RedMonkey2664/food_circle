@@ -36,7 +36,17 @@ export const EXPLORE_CUISINES = [
   'barbecue',
 ] as const;
 
+/** Near me: how far to look (km). Default 2 km: a short auto or a walk. */
+export const NEAR_KMS = [1, 2, 5] as const;
+export type NearKm = (typeof NEAR_KMS)[number];
+export const DEFAULT_NEAR_KM: NearKm = 2;
+
 const params = z.object({
+  km: z.coerce
+    .number()
+    .refine((n): n is NearKm => (NEAR_KMS as readonly number[]).includes(n))
+    .optional()
+    .catch(undefined),
   type: z.enum(EXPLORE_TYPES).optional().catch(undefined),
   cuisine: z
     .string()
@@ -64,6 +74,8 @@ export type ExploreFilters = {
   veg: boolean;
   q?: string;
   page: number;
+  /** Only with Near me: the distance to look within. */
+  km: NearKm;
 };
 
 /** Reads filters from search params; anything invalid is simply ignored. */
@@ -80,6 +92,7 @@ export function parseExploreFilters(
     veg: one('veg'),
     q: one('q'),
     page: one('page'),
+    km: one('km'),
   });
   return {
     ...(p.type ? { type: p.type } : {}),
@@ -87,6 +100,7 @@ export function parseExploreFilters(
     veg: p.veg,
     ...(p.q ? { q: p.q } : {}),
     page: p.page ?? 1,
+    km: (p.km as NearKm | undefined) ?? DEFAULT_NEAR_KM,
   };
 }
 
@@ -97,6 +111,7 @@ export function exploreHref(f: Partial<ExploreFilters>): string {
   if (f.cuisine) sp.set('cuisine', f.cuisine);
   if (f.veg) sp.set('veg', '1');
   if (f.q) sp.set('q', f.q);
+  if (f.km && f.km !== DEFAULT_NEAR_KM) sp.set('km', String(f.km));
   if (f.page && f.page > 1) sp.set('page', String(f.page));
   const s = sp.toString();
   return s ? `/explore?${s}` : '/explore';

@@ -6,7 +6,6 @@ import { Avatar } from '@/components/social/Avatar';
 import { PlusIcon } from '@/components/ui/icons';
 import { RelationshipTag } from '@/components/verdict/RelationshipTag';
 import type { VerdictCardData } from '@/components/verdict/VerdictCard';
-import { VerdictLabel } from '@/components/verdict/VerdictLabel';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
 import { OCCASION_LABEL, OCCASIONS, priceLabel, type Occasion } from '@/lib/domain/review';
@@ -15,6 +14,7 @@ import type { Ring } from '@/lib/domain/rings';
 import { FoodRing } from './FoodRing';
 import { PhotoSwipe } from './PhotoSwipe';
 import { Poster } from './Poster';
+import { SkoopVerdict, VerdictStamp } from './SkoopVerdict';
 
 const t = copy.feed;
 const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]).includes(o);
@@ -22,7 +22,8 @@ const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]
 /**
  * One verdict as an Instagram-style post: who (with their relationship tag, always), a square
  * picture (their photos, or a scrapbook poster), actions, and the caption. Double-tap the
- * picture to save the place. Edge to edge on phones, a card on wider screens.
+ * picture to like the place, triple-tap to save it. Edge to edge on phones, a card on wider
+ * screens. The verdict gets its own coloured block (SkoopVerdict) and a stamp on photos.
  */
 export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring?: Ring }) {
   const place = data.place;
@@ -77,7 +78,10 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
       <PlaceTaps placeId={place.id} placeName={place.name} fromVisit={data.visitId}>
         <div className="relative aspect-square w-full overflow-hidden md:aspect-[4/3]">
           {photos.length ? (
-            <PhotoSwipe urls={photos} place={place.name} />
+            <>
+              <PhotoSwipe urls={photos} place={place.name} />
+              <VerdictStamp verdict={data.verdict} />
+            </>
           ) : (
             <Poster
               verdict={data.verdict}
@@ -117,42 +121,48 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
         </Link>
       </div>
 
-      <div className="space-y-1.5 px-4 pb-5 text-[15px] leading-snug">
-        <p>
-          <Link href={`/u/${author.username}`} className="font-semibold">
-            {author.displayName}
-          </Link>{' '}
-          <span className="text-muted">{t.said}</span>{' '}
-          <VerdictLabel verdict={data.verdict} onlyForText={data.onlyForText} />
-        </p>
+      <div className="space-y-2.5 px-4 pt-1 pb-5 text-[15px] leading-snug">
+        {/* The verdict, unmissable: what they said, what it means, the dishes that matter. */}
+        <SkoopVerdict
+          verdict={data.verdict}
+          onlyForText={data.onlyForText}
+          author={author.displayName}
+          details={d}
+        />
         {d?.note ? (
           <details className="group">
             <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-              <span className="line-clamp-2 whitespace-pre-line group-open:line-clamp-none">
-                {d.note}
+              <span className="flex gap-2">
+                <span aria-hidden className="font-display text-muted -mt-1 text-3xl leading-none">
+                  “
+                </span>
+                <span className="min-w-0">
+                  <Link href={`/u/${author.username}`} className="font-semibold">
+                    {author.displayName}
+                  </Link>{' '}
+                  <span className="line-clamp-3 inline whitespace-pre-line group-open:line-clamp-none">
+                    {d.note}
+                  </span>
+                  {d.note.length > 140 ? (
+                    <span className="text-muted block text-sm group-open:hidden">{t.more}</span>
+                  ) : null}
+                </span>
               </span>
-              {d.note.length > 110 ? (
-                <span className="text-muted text-sm group-open:hidden">{t.more}</span>
-              ) : null}
             </summary>
           </details>
         ) : null}
-        {d?.dishes.length ? (
-          <ul className="flex flex-wrap gap-1.5 pt-0.5">
-            {d.dishes.map((x) => (
+        {extras.length ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {extras.map((x) => (
               <li
-                key={x.name}
-                className={cn(
-                  'rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                  x.verdict === 'go' ? 'bg-go-soft text-go' : 'bg-skip-soft text-skip',
-                )}
+                key={x}
+                className="border-line text-ink/80 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
               >
-                {x.name} · {x.verdict === 'go' ? 'Go' : 'Skip'}
+                {x}
               </li>
             ))}
           </ul>
         ) : null}
-        {extras.length ? <p className="text-muted text-sm">{extras.join(' · ')}</p> : null}
         {data.authorBadges?.length ? (
           <p className="text-muted text-xs">{data.authorBadges.slice(0, 2).join(' · ')}</p>
         ) : null}

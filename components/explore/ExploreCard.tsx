@@ -9,6 +9,7 @@ import { describePlace } from '@/lib/domain/describe';
 import { DIET_LABEL, displayDietFlags } from '@/lib/domain/diet';
 import { PLACE_TYPE_LABEL, type PlaceType } from '@/lib/domain/place';
 import type { PlaceLikes } from '@/lib/domain/likes';
+import { formatDistance } from '@/lib/domain/distance';
 
 const t = copy.discoverPlaces;
 
@@ -146,9 +147,18 @@ export function ExploreCard({
           <span className="font-display text-base leading-snug font-semibold sm:text-lg">
             {place.name}
           </span>
-          <span className="text-muted mt-1 hidden shrink-0 text-xs font-semibold tracking-wide uppercase sm:block">
-            {PLACE_TYPE_LABEL[place.type]}
-          </span>
+          {place.distanceM != null ? (
+            <span
+              aria-label={copy.explore.awayLabel(formatDistance(place.distanceM))}
+              className="bg-primary-soft text-primary mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
+            >
+              {formatDistance(place.distanceM)}
+            </span>
+          ) : (
+            <span className="text-muted mt-1 hidden shrink-0 text-xs font-semibold tracking-wide uppercase sm:block">
+              {PLACE_TYPE_LABEL[place.type]}
+            </span>
+          )}
         </span>
         <span className="text-muted mt-1 text-sm">
           {describePlace({

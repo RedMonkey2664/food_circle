@@ -39,7 +39,7 @@ export async function recommendedPlaces(near: {
   const { data } = await supabase.rpc('get_recommended_places', {
     p_lat: near.lat,
     p_lng: near.lng,
-    p_radius_m: radius(near, 20000, 5000),
+    p_radius_m: radius(near, 20000, 3000),
   });
   return (data ?? []).map((r) => ({
     id: r.place_id,
@@ -64,7 +64,7 @@ export async function notablePlaces(near: {
   const { data } = await supabase.rpc('get_notable_places', {
     p_lat: near.lat,
     p_lng: near.lng,
-    p_radius_m: radius(near, 25000, 8000),
+    p_radius_m: radius(near, 25000, 5000),
   });
   return (data ?? []).map((r) => ({
     id: r.place_id,

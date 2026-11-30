@@ -10,9 +10,9 @@ const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]
  */
 export function VerdictDetails({ details }: { details: VisitDetails }) {
   const t = copy.review;
-  const goDishes = details.dishes.filter((d) => d.verdict === 'go');
+  // Dishes are shown on the card itself (VerdictPill); this holds the rest.
   const preview = [
-    goDishes.length ? `${t.bestDish}: ${goDishes.map((d) => d.name).join(', ')}` : null,
+    details.note ? t.note : null,
     details.photos.length
       ? `${details.photos.length} photo${details.photos.length === 1 ? '' : 's'}`
       : null,
@@ -30,22 +30,6 @@ export function VerdictDetails({ details }: { details: VisitDetails }) {
       </summary>
       <div className="space-y-3 pb-1">
         {details.note ? <p className="text-sm whitespace-pre-line">{details.note}</p> : null}
-        {details.dishes.length ? (
-          <ul className="flex flex-wrap gap-1.5">
-            {details.dishes.map((d) => (
-              <li
-                key={d.name}
-                className={
-                  d.verdict === 'go'
-                    ? 'bg-go-soft text-go rounded-full px-2.5 py-1 text-xs font-semibold'
-                    : 'bg-skip-soft text-skip rounded-full px-2.5 py-1 text-xs font-semibold'
-                }
-              >
-                {d.name} · {d.verdict === 'go' ? 'Go' : 'Skip'}
-              </li>
-            ))}
-          </ul>
-        ) : null}
         {details.pricePerHead !== null || details.occasions.length ? (
           <p className="text-muted text-sm">
             {[

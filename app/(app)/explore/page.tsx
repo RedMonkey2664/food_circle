@@ -5,14 +5,16 @@ import { ExploreCard, TierPills } from '@/components/explore/ExploreCard';
 import { CityPicker } from '@/components/place/CityPicker';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
-import { explorePlaces } from '@/lib/data/explore';
+import { explorePlaces, explorePlacesNear } from '@/lib/data/explore';
 import { recommendedPlaces, type RecommendedPlace } from '@/lib/data/recommend';
 import { cityForNear } from '@/lib/domain/cities';
 import {
+  DEFAULT_NEAR_KM,
   EXPLORE_CUISINES,
   EXPLORE_TYPES,
   exploreHref,
   hasFilters,
+  NEAR_KMS,
   parseExploreFilters,
   type ExploreFilters,
 } from '@/lib/domain/explore';
@@ -100,11 +102,25 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-function Filters({ f }: { f: ExploreFilters }) {
+function Filters({ f, nearMe }: { f: ExploreFilters; nearMe: boolean }) {
   const base = { ...f, page: 1 };
   return (
     <div className="mt-5 space-y-2.5">
+      {nearMe ? (
+        // Near me: how far to look. Nearest places first, never the whole city.
+        <ChipRow label={t.range}>
+          {NEAR_KMS.map((km) => (
+            <Chip key={km} href={exploreHref({ ...base, km })} on={f.km === km}>
+              <span aria-hidden className="mr-1">
+                📍
+              </span>
+              {t.rangeKm(km)}
+            </Chip>
+          ))}
+        </ChipRow>
+      ) : null}
       <form action="/explore" className="flex gap-2" role="search">
+        {nearMe && f.km !== DEFAULT_NEAR_KM ? <input type="hidden" name="km" value={f.km} /> : null}
         {f.type ? <input type="hidden" name="type" value={f.type} /> : null}
         {f.cuisine ? <input type="hidden" name="cuisine" value={f.cuisine} /> : null}
         {f.veg ? <input type="hidden" name="veg" value="1" /> : null}
@@ -236,8 +252,9 @@ function Loved({ places }: { places: RecommendedPlace[] }) {
 // Results: phones get a list, tablets two columns, desktops a Pinterest-style masonry wall.
 async function Results({ city, f }: { city: string; f: ExploreFilters }) {
   const near = await readNear();
+  const nearMe = near?.slug === 'me';
   const [page, loved] = await Promise.all([
-    explorePlaces(city, f),
+    near && nearMe ? explorePlacesNear(near, f) : explorePlaces(city, f),
     near ? recommendedPlaces(near) : Promise.resolve([] as RecommendedPlace[]),
   ]);
   const byId = new Map(loved.map((p) => [p.id, p]));
@@ -248,13 +265,13 @@ async function Results({ city, f }: { city: string; f: ExploreFilters }) {
       <section className="mt-8" aria-labelledby="explore-results">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="explore-results" className="font-display text-xl font-semibold">
-            {t.results(city)}
+            {nearMe ? t.nearResults(f.km) : t.results(city)}
           </h2>
           {f.page > 1 ? <span className="text-muted text-sm">{t.page(f.page)}</span> : null}
         </div>
         {page.places.length === 0 ? (
           <div className="border-line mt-3 rounded-[var(--radius-card)] border border-dashed p-6 text-center">
-            <p className="text-muted">{t.none}</p>
+            <p className="text-muted">{nearMe ? t.nearNone(f.km) : t.none}</p>
             <Link
               href="/add-place"
               className="text-primary mt-2 inline-block font-semibold underline underline-offset-4"
@@ -311,13 +328,14 @@ async function ExploreBody({
   const [near, raw] = await Promise.all([readNear(), searchParams]);
   const f = parseExploreFilters(raw);
   const city = cityForNear(near).name;
+  const nearMe = near?.slug === 'me';
   return (
     <>
-      <p className="text-muted mt-2 max-w-[52ch]">{t.intro(city)}</p>
+      <p className="text-muted mt-2 max-w-[52ch]">{nearMe ? t.nearIntro : t.intro(city)}</p>
       <div className="mt-4">
         <CityPicker initial={near} />
       </div>
-      <Filters f={f} />
+      <Filters f={f} nearMe={nearMe} />
       {!hasFilters(f) && f.page === 1 ? <Collections /> : null}
       <Results city={city} f={f} />
       <p className="text-muted mt-10 text-xs">{t.sources}</p>

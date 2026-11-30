@@ -46,7 +46,8 @@ export function CityPicker({ initial, className }: { initial: Near | null; class
         start(() => router.refresh());
       },
       () => setMsg(t.denied),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+      // A fresh, accurate fix: an old or rough one shows places from where you were.
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
   }
 

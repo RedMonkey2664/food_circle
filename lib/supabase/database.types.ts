@@ -906,6 +906,11 @@ isOneToOne: false
 "delete_group":
 { Args: { "p_group": string }; Returns: undefined
                            },
+"explore_near":
+{ Args: { "p_cuisine"?: string,"p_lat": number,"p_limit"?: number,"p_lng": number,"p_offset"?: number,"p_q"?: string,"p_radius_m"?: number,"p_types"?: (Database["public"]['Enums']["place_type"])[],"p_veg"?: boolean }; Returns: {
+              "distance_m": number,"place_id": string
+            }[]
+                           },
 "find_place_candidates":
 { Args: { "p_lat": number,"p_lng": number,"p_name": string,"p_radius_m"?: number }; Returns: {
               "area_name": string,"distance_m": number,"id": string,"name": string,"name_similarity": number,"status": Database["public"]['Enums']["place_status"]

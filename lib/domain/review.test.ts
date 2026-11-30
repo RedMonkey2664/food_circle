@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDish, fitWithin, onlyForLabel, priceBand, priceLabel } from './review';
+import { addDish, fitWithin, onlyForLabel, postDishes, priceBand, priceLabel } from './review';
 
 describe('price', () => {
   it('bands per head', () => {
@@ -51,5 +51,27 @@ describe('onlyForLabel', () => {
   });
   it('is empty with no dishes', () => {
     expect(onlyForLabel([' ', ''])).toBe('');
+  });
+});
+
+describe('postDishes', () => {
+  it('splits dishes into try and skip', () => {
+    expect(
+      postDishes('go', [
+        { name: 'Kheema pav', verdict: 'go' },
+        { name: 'Coffee', verdict: 'skip' },
+      ]),
+    ).toEqual({ tryThese: ['Kheema pav'], skipThese: ['Coffee'] });
+  });
+  it('reads an older Only for label back into dishes', () => {
+    expect(postDishes('only_for', [], 'the bun maska and chai +2')).toEqual({
+      tryThese: ['bun maska', 'chai'],
+      skipThese: [],
+    });
+  });
+  it('prefers saved dishes over the label', () => {
+    expect(
+      postDishes('only_for', [{ name: 'Misal', verdict: 'go' }], 'misal pav').tryThese,
+    ).toEqual(['Misal']);
   });
 });

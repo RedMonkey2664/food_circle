@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/social/Avatar';
+import { VerdictPill } from '@/components/feed/SkoopVerdict';
 import { Card } from '@/components/ui/Card';
 import { copy } from '@/lib/copy';
 import { PlaceTaps } from '@/components/interactive/PlaceTaps';
@@ -12,7 +13,6 @@ import type { PlaceLikes } from '@/lib/domain/likes';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
 import { RelationshipTag } from './RelationshipTag';
 import { VerdictDetails } from './VerdictDetails';
-import { VerdictLabel } from './VerdictLabel';
 
 export type VerdictCardData = {
   visitId: string;
@@ -80,8 +80,12 @@ export function VerdictCard({ data }: { data: VerdictCardData }) {
             ) : null}
           </div>
         ) : null}
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <VerdictLabel verdict={data.verdict} onlyForText={data.onlyForText} />
+        <div className="mt-2 flex items-start justify-between gap-2">
+          <VerdictPill
+            verdict={data.verdict}
+            onlyForText={data.onlyForText}
+            details={data.details}
+          />
           {data.saved !== undefined && data.place && data.tier ? (
             <WantToGoButton
               placeId={data.place.id}
@@ -102,7 +106,13 @@ export function VerdictCard({ data }: { data: VerdictCardData }) {
             </span>
           ) : null}
         </div>
-        {data.details ? <VerdictDetails details={data.details} /> : null}
+        {data.details &&
+        (data.details.note ||
+          data.details.pricePerHead !== null ||
+          data.details.occasions.length ||
+          data.details.photos.length) ? (
+          <VerdictDetails details={data.details} />
+        ) : null}
       </Card>
     </PlaceTaps>
   );

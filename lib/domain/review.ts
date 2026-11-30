@@ -86,3 +86,25 @@ export function onlyForLabel(dishes: readonly string[], max = 60): string {
   const rest = names.length - shown;
   return rest > 0 ? `${label} +${rest}` : label;
 }
+
+/**
+ * The dishes a post should call out, by verdict (2026-12-01): "try" (worth it) and "skip".
+ * An Only for post with no saved dishes (older posts) reads them back from its label.
+ */
+export function postDishes(
+  verdict: 'go' | 'skip' | 'only_for',
+  dishes: readonly { name: string; verdict: 'go' | 'skip' }[],
+  onlyForText?: string | null,
+): { tryThese: string[]; skipThese: string[] } {
+  const tryThese = dishes.filter((d) => d.verdict === 'go').map((d) => d.name);
+  const skipThese = dishes.filter((d) => d.verdict === 'skip').map((d) => d.name);
+  if (verdict === 'only_for' && tryThese.length === 0 && onlyForText?.trim()) {
+    const fromLabel = onlyForText
+      .replace(/\s*\+\d+\s*$/, '')
+      .split(/,|\band\b|&/i)
+      .map((s) => s.replace(/^\s*the\s+/i, '').trim())
+      .filter(Boolean);
+    return { tryThese: fromLabel, skipThese };
+  }
+  return { tryThese, skipThese };
+}
