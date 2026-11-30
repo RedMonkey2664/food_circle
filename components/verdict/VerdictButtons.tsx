@@ -1,17 +1,24 @@
 'use client';
 
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { copy } from '@/lib/copy';
+import { MAX_DISHES, addDish, onlyForLabel } from '@/lib/domain/review';
 import { GoIcon, OnlyForIcon, SkipIcon } from '@/components/ui/icons';
 import { burstFrom } from '@/components/interactive/burst';
 import { cn } from '@/lib/cn';
 import { ONLY_FOR_MAX, VERDICT_LABEL, type Verdict } from '@/lib/domain/verdict';
 
 type Props = {
-  /** Called the moment the user commits: GO/SKIP on tap, ONLY FOR on save. */
-  onSelect: (verdict: Verdict, onlyForText?: string) => void;
+  /**
+   * Called the moment the user commits: GO/SKIP on tap, ONLY FOR on save. ONLY FOR is a short
+   * list of dishes: `onlyForText` is its label, `dishes` the full list.
+   */
+  onSelect: (verdict: Verdict, onlyForText?: string, dishes?: string[]) => void;
   value?: Verdict | null;
   disabled?: boolean;
   onlyForPlaceholder?: string;
+  /** Dishes people name here, offered as one-tap chips for ONLY FOR. */
+  dishSuggestions?: string[];
 };
 
 const tiles: Array<{ verdict: Verdict; Icon: typeof GoIcon; idle: string; picked: string }> = [
@@ -43,10 +50,12 @@ export function VerdictButtons({
   onSelect,
   value = null,
   disabled = false,
-  onlyForPlaceholder = 'the misal',
+  onlyForPlaceholder = 'e.g. Misal pav',
+  dishSuggestions = [],
 }: Props) {
   const [openOnlyFor, setOpenOnlyFor] = useState(value === 'only_for');
   const [text, setText] = useState('');
+  const [dishes, setDishes] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
 
@@ -56,19 +65,33 @@ export function VerdictButtons({
     if (el) burstFrom(el, BURST[verdict]);
     if (verdict === 'only_for') {
       setOpenOnlyFor(true);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      // With dish chips to tap, don't pop the keyboard over them.
+      if (!dishSuggestions.length) requestAnimationFrame(() => inputRef.current?.focus());
       return;
     }
     setOpenOnlyFor(false);
     onSelect(verdict);
   }
 
+  function addTyped() {
+    if (!text.trim()) return;
+    setDishes((d) => addDish(d, text));
+    setText('');
+    inputRef.current?.focus();
+  }
+
   function submitOnlyFor(e: FormEvent) {
     e.preventDefault();
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    onSelect('only_for', trimmed);
+    // Whatever is still typed counts too, so "type one dish, tap Save" just works.
+    const list = text.trim() ? addDish(dishes, text) : dishes;
+    if (!list.length) return;
+    onSelect('only_for', onlyForLabel(list, ONLY_FOR_MAX), list);
   }
+
+  const offered = dishSuggestions
+    .filter((s) => !dishes.some((d) => d.toLowerCase() === s.toLowerCase()))
+    .slice(0, 6);
+  const canSave = dishes.length > 0 || Boolean(text.trim());
 
   const shown = openOnlyFor ? 'only_for' : value;
 
@@ -100,33 +123,78 @@ export function VerdictButtons({
       </div>
 
       {openOnlyFor ? (
-        <form onSubmit={submitOnlyFor} className="mt-3 flex gap-2">
-          <label htmlFor={inputId} className="sr-only">
-            Only for what?
-          </label>
-          <div className="border-onlyfor/60 bg-surface focus-within:border-onlyfor focus-within:ring-onlyfor/25 flex min-h-11 flex-1 items-center rounded-[var(--radius-button)] border-2 px-3 focus-within:ring-2">
-            <span className="text-onlyfor mr-1.5 shrink-0 text-sm font-bold" aria-hidden>
-              only for
-            </span>
+        <form
+          onSubmit={submitOnlyFor}
+          className="border-onlyfor/50 mt-3 rounded-[var(--radius-card)] border-2 p-3"
+        >
+          <p className="text-onlyfor text-sm font-bold">{copy.review.onlyForTitle}</p>
+          <p className="text-muted text-xs">{copy.review.onlyForHint}</p>
+          {dishes.length || offered.length ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {dishes.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed
+                  onClick={() => setDishes(dishes.filter((x) => x !== d))}
+                  className="border-onlyfor bg-onlyfor flex min-h-11 items-center gap-1 rounded-full border-2 px-3 text-sm font-semibold text-white"
+                >
+                  {d} <span aria-hidden>×</span>
+                  <span className="sr-only">(remove)</span>
+                </button>
+              ))}
+              {offered.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={false}
+                  disabled={disabled || dishes.length >= MAX_DISHES}
+                  onClick={() => setDishes(addDish(dishes, d))}
+                  className="border-line flex min-h-11 items-center rounded-full border-2 px-3 text-sm font-medium"
+                >
+                  + {d}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="mt-2 flex gap-2">
+            <label htmlFor={inputId} className="sr-only">
+              {copy.review.dishPlaceholder}
+            </label>
             <input
               ref={inputRef}
               id={inputId}
               value={text}
-              onChange={(e) => setText(e.target.value.slice(0, ONLY_FOR_MAX))}
-              maxLength={ONLY_FOR_MAX}
+              onChange={(e) => setText(e.target.value.slice(0, 60))}
+              onKeyDown={(e) => {
+                // Enter adds the dish to the list; Save (below) commits the verdict.
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addTyped();
+                }
+              }}
+              maxLength={60}
               placeholder={onlyForPlaceholder}
               autoComplete="off"
-              enterKeyHint="done"
-              className="text-ink placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 outline-none focus-visible:outline-none"
-              disabled={disabled}
+              enterKeyHint="enter"
+              className="border-line bg-bg focus:border-onlyfor min-h-11 min-w-0 flex-1 rounded-[var(--radius-button)] border-2 px-3 text-sm outline-none"
+              disabled={disabled || dishes.length >= MAX_DISHES}
             />
+            <button
+              type="button"
+              onClick={addTyped}
+              disabled={disabled || !text.trim()}
+              className="border-onlyfor text-onlyfor min-h-11 rounded-[var(--radius-button)] border-2 px-3 text-sm font-bold disabled:opacity-50"
+            >
+              {copy.review.addDish}
+            </button>
           </div>
           <button
             type="submit"
-            disabled={disabled || !text.trim()}
-            className="bg-onlyfor min-h-11 rounded-[var(--radius-button)] px-4 font-bold text-white transition-transform duration-(--dur-tap) active:scale-[0.97] disabled:opacity-50"
+            disabled={disabled || !canSave}
+            className="bg-onlyfor mt-3 min-h-12 w-full rounded-[var(--radius-button)] px-4 font-bold text-white transition-transform duration-(--dur-tap) active:scale-[0.97] disabled:opacity-50"
           >
-            Save
+            {canSave ? copy.review.onlyForSave : copy.review.onlyForPick}
           </button>
         </form>
       ) : null}

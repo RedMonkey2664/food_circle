@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDish, fitWithin, priceBand, priceLabel } from './review';
+import { addDish, fitWithin, onlyForLabel, priceBand, priceLabel } from './review';
 
 describe('price', () => {
   it('bands per head', () => {
@@ -34,5 +34,22 @@ describe('addDish', () => {
   it('stops at ten dishes', () => {
     const ten = Array.from({ length: 10 }, (_, i) => `Dish ${i}`);
     expect(addDish(ten, 'One more')).toHaveLength(10);
+  });
+});
+
+describe('onlyForLabel', () => {
+  it('joins the dishes', () => {
+    expect(onlyForLabel(['Misal', 'Chai'])).toBe('Misal, Chai');
+  });
+  it('counts the ones that do not fit', () => {
+    const label = onlyForLabel(['Kheema pav', 'Bun maska', 'Irani chai', 'Mawa cake'], 30);
+    expect(label).toBe('Kheema pav, Bun maska +2');
+    expect(label.length).toBeLessThanOrEqual(30);
+  });
+  it('always fits, even with one very long dish', () => {
+    expect(onlyForLabel(['x'.repeat(80)]).length).toBe(60);
+  });
+  it('is empty with no dishes', () => {
+    expect(onlyForLabel([' ', ''])).toBe('');
   });
 });

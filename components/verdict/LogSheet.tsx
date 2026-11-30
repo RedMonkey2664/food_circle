@@ -13,7 +13,9 @@ import { copy } from '@/lib/copy';
 import type { Verdict } from '@/lib/domain/verdict';
 import type { Visibility } from '@/lib/domain/visibility';
 import { LogFeedback } from '@/components/compete/LogFeedback';
+import { PhotoGrid } from '@/components/review/PhotoGrid';
 import { QuickExtras } from '@/components/review/QuickExtras';
+import { saveReview } from '@/lib/actions/review';
 import { VerdictButtons } from './VerdictButtons';
 import { VerdictLabel } from './VerdictLabel';
 import { VisibilityPicker, type PickerGroup } from './VisibilityPicker';
@@ -25,6 +27,8 @@ function todayIst(): string {
 
 type Props = {
   place: { id: string; name: string; areaName: string | null };
+  /** The signed-in user (photos upload into their own folder). */
+  userId: string;
   defaultVisibility: Visibility;
   isPrivateAccount: boolean;
   counts: { friends: number; followers: number };
@@ -41,6 +45,7 @@ type Props = {
  */
 export function LogSheet({
   place,
+  userId,
   defaultVisibility,
   isPrivateAccount,
   counts,
@@ -56,6 +61,7 @@ export function LogSheet({
     verdict: Verdict;
     onlyFor?: string;
     visitId: string;
+    dishes?: string[];
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [others, setOthers] = useState<{ people: AfterLogPerson[]; othersCount: number } | null>(
@@ -64,7 +70,7 @@ export function LogSheet({
   const [pending, startTransition] = useTransition();
   const t = copy.log;
 
-  function save(verdict: Verdict, onlyForText?: string) {
+  function save(verdict: Verdict, onlyForText?: string, dishes?: string[]) {
     setError(null);
     startTransition(async () => {
       const r = await logVisit({
@@ -77,7 +83,14 @@ export function LogSheet({
       });
       if (!r.ok) return setError(r.message);
       track('log_saved');
-      setSaved({ verdict, onlyFor: onlyForText, visitId: r.data.visitId });
+      // Only for: the dishes are the review. Saved as Go dishes so they count for the place.
+      if (verdict === 'only_for' && dishes?.length) {
+        await saveReview({
+          visitId: r.data.visitId,
+          dishes: dishes.map((name) => ({ name, verdict: 'go' as const })),
+        });
+      }
+      setSaved({ verdict, onlyFor: onlyForText, visitId: r.data.visitId, dishes });
       // P2-04: who else logged this, that you could follow (never blocks the success state).
       afterLogSuggestions(place.id).then(setOthers, () => setOthers(null));
     });
@@ -94,7 +107,25 @@ export function LogSheet({
           {place.name}: <VerdictLabel verdict={saved.verdict} onlyForText={saved.onlyFor} stamped />
         </p>
         <LogFeedback visitId={saved.visitId} />
-        <QuickExtras visitId={saved.visitId} suggestions={dishSuggestions} />
+        {/* Photos first: the easiest thing to add, one tap from here. */}
+        <div className="border-line mt-4 border-t pt-4">
+          <p className="font-semibold">
+            <span aria-hidden>📷 </span>
+            {copy.review.photoTitle}
+          </p>
+          <p className="text-muted text-xs">{copy.review.photoHint}</p>
+          <PhotoGrid visitId={saved.visitId} userId={userId} kind="review" initial={[]} />
+        </div>
+        {saved.verdict === 'only_for' ? (
+          saved.dishes?.length ? (
+            <p className="mt-4 text-sm">
+              <span className="text-onlyfor font-semibold">{copy.review.onlyForDishes}: </span>
+              {saved.dishes.join(', ')}
+            </p>
+          ) : null
+        ) : (
+          <QuickExtras visitId={saved.visitId} suggestions={dishSuggestions} />
+        )}
         {others && others.people.length > 0 ? (
           <div className="border-line mt-5 border-t pt-4">
             <p className="font-semibold">{t.othersLogged(others.othersCount)}</p>
@@ -147,7 +178,7 @@ export function LogSheet({
           {t.change}
         </Link>
       </div>
-      <VerdictButtons onSelect={save} disabled={pending} />
+      <VerdictButtons onSelect={save} disabled={pending} dishSuggestions={dishSuggestions} />
       {pickDate ? (
         <div className="flex items-center gap-2">
           <label htmlFor="visited-on" className="text-sm font-semibold">

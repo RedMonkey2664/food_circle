@@ -65,3 +65,24 @@ export function addDish(list: readonly string[], raw: string): string[] {
   if (list.some((d) => d.toLowerCase() === name.toLowerCase())) return [...list];
   return [...list, name];
 }
+
+/**
+ * "Only for" is a short list of dishes (2026-11-30, human request). The verdict label holds at
+ * most `max` characters, so as many dishes as fit are named and the rest counted: "the misal,
+ * chai +2". The full list is still saved as dishes.
+ */
+export function onlyForLabel(dishes: readonly string[], max = 60): string {
+  const names = dishes.map((d) => d.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  let shown = 0;
+  let label = '';
+  for (const name of names) {
+    const next = label ? `${label}, ${name}` : name;
+    const rest = names.length - (shown + 1);
+    if ((rest > 0 ? `${next} +${rest}` : next).length > max) break;
+    label = next;
+    shown++;
+  }
+  if (shown === 0) return (names[0] ?? '').slice(0, max);
+  const rest = names.length - shown;
+  return rest > 0 ? `${label} +${rest}` : label;
+}

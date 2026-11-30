@@ -460,3 +460,8 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 
 ### Delete a visit (2026-11-30, human request)
 - You can delete a whole visit (verdict, review, dishes, memory, companions and photos) from the bottom of its edit page, with an in-page two-step confirm. Own diary cards now have an "Edit ›" link to that page. Rows cascade in the database; RLS already allowed only the author to delete (now covered by pgTAP rls_visit_delete); photo files are removed from Storage; scoring recomputes through the existing trigger. The older "Delete review" (notes, dishes, photos only, verdict kept) stays.
+
+### Simpler log flow: photos up front, Only for = dishes, no memories (2026-11-30, human request)
+- After tapping a verdict on the + log screen, "Add photos" now comes first on the success card (one tap, same compression and metadata stripping as before).
+- Only for is now a short list of dishes (tap suggested dishes or type them) instead of a free-text line. The verdict label is built from them (onlyForLabel, max 60 chars, "+N" for the rest) and they are saved as Go dishes, so they count for the place. An Only for visit gets no long review: no price, occasions or note, on the log screen or on the visit page; just its dishes and photos.
+- The Memory section (private note, mood, companions, memory photos) was removed from the visit page because it made it too long. Memories already saved stay in the database and in takeout; MemoryEditor is kept, unused, in case it comes back.

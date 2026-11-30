@@ -68,6 +68,7 @@ async function LogContent({ searchParams }: { searchParams: PageProps<'/log'>['s
       <div className="shadow-[0_18px_40px_-24px_rgb(60_20_5/0.55)]">
         <LogSheet
           place={{ id: place.id, name: place.name, areaName: place.areaName }}
+          userId={me.id}
           defaultVisibility={me.defaultVisibility}
           initialDate={initialDate}
           isPrivateAccount={me.isPrivate}

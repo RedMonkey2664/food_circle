@@ -15,16 +15,21 @@ import { DishPicker, OccasionPicker, PricePicker } from './ReviewControls';
 
 type Dish = { name: string; verdict: 'go' | 'skip' };
 
-/** P4-02: note, per-dish verdicts, price, occasions and photos. Everything optional. */
+/**
+ * P4-02: note, per-dish verdicts, price, occasions and photos. Everything optional.
+ * `brief` (an ONLY FOR verdict, 2026-11-30): just the list of dishes worth it, and photos.
+ */
 export function ReviewEditor({
   visitId,
   userId,
   placeId,
+  brief = false,
   initial,
 }: {
   visitId: string;
   userId: string;
   placeId: string;
+  brief?: boolean;
   initial: {
     note: string;
     pricePerHead: number | null;
@@ -52,7 +57,11 @@ export function ReviewEditor({
     setError(null);
     setMessage(null);
     start(async () => {
-      const r = await saveReview({ visitId, note, pricePerHead: price, occasions, dishes });
+      const r = await saveReview(
+        brief
+          ? { visitId, dishes: dishes.map((d) => ({ name: d.name, verdict: 'go' as const })) }
+          : { visitId, note, pricePerHead: price, occasions, dishes },
+      );
       if (r.ok) {
         setMessage(t.saved);
         router.refresh();
@@ -71,35 +80,39 @@ export function ReviewEditor({
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <label htmlFor="note" className="text-sm font-semibold">
-            {t.note}
-          </label>
-          <DictateButton
-            onText={(txt) => setNote((n) => (n ? `${n} ${txt}` : txt).slice(0, NOTE_MAX))}
-          />
-        </div>
-        <textarea
-          id="note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={NOTE_MAX}
-          rows={4}
-          placeholder={t.notePlaceholder}
-          className="border-line bg-bg focus:border-primary mt-2 w-full rounded-[var(--radius-button)] border-2 p-3 focus:outline-none"
-        />
-      </div>
+      {brief ? null : (
+        <>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="note" className="text-sm font-semibold">
+                {t.note}
+              </label>
+              <DictateButton
+                onText={(txt) => setNote((n) => (n ? `${n} ${txt}` : txt).slice(0, NOTE_MAX))}
+              />
+            </div>
+            <textarea
+              id="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={NOTE_MAX}
+              rows={4}
+              placeholder={t.notePlaceholder}
+              className="border-line bg-bg focus:border-primary mt-2 w-full rounded-[var(--radius-button)] border-2 p-3 focus:outline-none"
+            />
+          </div>
+        </>
+      )}
 
       <div>
-        <p className="text-sm font-semibold">{t.dishesTitle}</p>
-        <p className="text-muted text-xs">{t.dishesHint}</p>
+        <p className="text-sm font-semibold">{brief ? t.onlyForTitle : t.dishesTitle}</p>
+        <p className="text-muted text-xs">{brief ? t.onlyForHint : t.dishesHint}</p>
         {dishes.length > 0 ? (
           <ul className="mt-2 space-y-2">
             {dishes.map((d) => (
               <li key={d.name} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">{d.name}</span>
-                {(['go', 'skip'] as const).map((v) => (
+                {(brief ? [] : (['go', 'skip'] as const)).map((v) => (
                   <button
                     key={v}
                     type="button"
@@ -146,8 +159,12 @@ export function ReviewEditor({
         </div>
       </div>
 
-      <PricePicker value={price} onChange={setPrice} />
-      <OccasionPicker value={occasions} onChange={setOccasions} />
+      {brief ? null : (
+        <>
+          <PricePicker value={price} onChange={setPrice} />
+          <OccasionPicker value={occasions} onChange={setOccasions} />
+        </>
+      )}
 
       <div>
         <p className="text-sm font-semibold">{t.photos}</p>
