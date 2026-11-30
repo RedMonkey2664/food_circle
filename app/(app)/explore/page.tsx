@@ -18,6 +18,7 @@ import {
 } from '@/lib/domain/explore';
 import { cuisineLabel, PLACE_TYPE_LABEL } from '@/lib/domain/place';
 import { readNear } from '@/lib/near';
+import { placeLikes } from '@/lib/data/likes';
 
 export const metadata = { title: 'Explore' };
 
@@ -240,6 +241,7 @@ async function Results({ city, f }: { city: string; f: ExploreFilters }) {
     near ? recommendedPlaces(near) : Promise.resolve([] as RecommendedPlace[]),
   ]);
   const byId = new Map(loved.map((p) => [p.id, p]));
+  const likes = await placeLikes(page.places.map((p) => p.id));
   return (
     <>
       {!hasFilters(f) && f.page === 1 ? <Loved places={loved} /> : null}
@@ -264,7 +266,12 @@ async function Results({ city, f }: { city: string; f: ExploreFilters }) {
           <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:block lg:columns-3 lg:gap-4 xl:columns-4">
             {page.places.map((p, i) => (
               <li key={p.id} className="lg:mb-4 lg:break-inside-avoid">
-                <ExploreCard place={p} verdicts={byId.get(p.id)} priority={i < 2} />
+                <ExploreCard
+                  place={p}
+                  verdicts={byId.get(p.id)}
+                  likes={likes.get(p.id)}
+                  priority={i < 2}
+                />
               </li>
             ))}
           </ul>

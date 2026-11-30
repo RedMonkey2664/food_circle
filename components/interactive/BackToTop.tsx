@@ -27,7 +27,7 @@ export function BackToTop() {
       type="button"
       aria-label={copy.interactive.backToTop}
       onClick={() => window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' })}
-      className={`sk-back-top fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex size-12 items-center justify-center rounded-full bg-deep text-xl text-[#f6b500] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] md:bottom-8 ${show ? 'is-on' : ''}`}
+      className={`sk-back-top bg-deep fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex size-12 items-center justify-center rounded-full text-xl text-[#f6b500] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] md:bottom-8 ${show ? 'is-on' : ''}`}
       tabIndex={show ? 0 : -1}
     >
       ↑

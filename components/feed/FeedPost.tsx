@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { DoubleTapSave } from '@/components/interactive/DoubleTapSave';
+import { LikeButton } from '@/components/interactive/LikeButton';
+import { PlaceTaps } from '@/components/interactive/PlaceTaps';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
 import { Avatar } from '@/components/social/Avatar';
 import { PlusIcon } from '@/components/ui/icons';
@@ -73,7 +74,7 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
         <span className="text-muted shrink-0 text-xs">{visitAge(data.visitedOn)}</span>
       </header>
 
-      <DoubleTapSave placeId={place.id} fromVisit={data.visitId}>
+      <PlaceTaps placeId={place.id} placeName={place.name} fromVisit={data.visitId}>
         <div className="relative aspect-square w-full overflow-hidden md:aspect-[4/3]">
           {photos.length ? (
             <PhotoSwipe urls={photos} place={place.name} />
@@ -86,9 +87,12 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
             />
           )}
         </div>
-      </DoubleTapSave>
+      </PlaceTaps>
 
       <div className="flex items-center gap-1 px-2 pt-1">
+        {data.likes ? (
+          <LikeButton placeId={place.id} placeName={place.name} initial={data.likes} />
+        ) : null}
         {data.saved !== undefined ? (
           <WantToGoButton
             placeId={place.id}

@@ -8,6 +8,7 @@ import type { RecommendedPlace } from '@/lib/data/recommend';
 import { describePlace } from '@/lib/domain/describe';
 import { DIET_LABEL, displayDietFlags } from '@/lib/domain/diet';
 import { PLACE_TYPE_LABEL, type PlaceType } from '@/lib/domain/place';
+import type { PlaceLikes } from '@/lib/domain/likes';
 
 const t = copy.discoverPlaces;
 
@@ -112,10 +113,13 @@ const shapeOf = (id: string) => {
 export function ExploreCard({
   place,
   verdicts,
+  likes,
   priority = false,
 }: {
   place: ExplorePlace;
   verdicts?: RecommendedPlace;
+  /** How many people like it (friends beside it), to help decide. */
+  likes?: PlaceLikes;
   priority?: boolean;
 }) {
   const diet = displayDietFlags(place.dietFlags);
@@ -169,6 +173,20 @@ export function ExploreCard({
           </span>
         ) : null}
         {verdicts ? <TierPills p={verdicts} /> : null}
+        {likes && likes.total > 0 ? (
+          <span className="mt-2 text-xs font-semibold">
+            <span aria-hidden className={likes.mine ? 'text-[#e0245e]' : 'text-muted'}>
+              ♥{' '}
+            </span>
+            {copy.interactive.likes(likes.total)}
+            {likes.friends > 0 ? (
+              <span className="text-primary">
+                {' '}
+                · {copy.interactive.likesFriends(likes.friends)}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
       </span>
     </Link>
   );

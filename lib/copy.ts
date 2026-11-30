@@ -45,7 +45,21 @@ export const copy = {
   interactive: {
     savedToast: 'Saved to Want to go ★',
     saveFailed: 'Could not save. Try again.',
-    doubleTapHint: 'Double-tap a card to save the place',
+    doubleTapHint: 'Double-tap a card to like the place. Triple-tap to save it.',
+    liked: (place: string) => `You like ${place} ♥`,
+    likeFailed: 'Could not like it. Try again.',
+    like: (place: string) => `Like ${place}`,
+    unlike: (place: string) => `Unlike ${place}`,
+    likes: (n: number) => (n === 1 ? '1 like' : `${n} likes`),
+    likesFriends: (n: number) => (n === 1 ? '1 friend' : `${n} friends`),
+    saveToWant: 'Save to Want to go',
+    saveMenu: 'Save this place',
+    close: 'Close',
+    requests: 'Requests',
+    requestsLabel: (n: number) =>
+      n === 0 ? 'Requests' : n === 1 ? 'Requests: 1 new' : `Requests: ${n} new`,
+    requestBubble: (name: string, n: number) =>
+      n <= 1 ? `${name} sent you a request` : `${name} and ${n - 1} more sent you requests`,
     backToTop: 'Back to top',
     pullHint: 'Pull for the fresh scoop',
     pullHintWheel: 'Keep scrolling up for the fresh scoop',

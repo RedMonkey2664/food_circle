@@ -259,3 +259,26 @@ export async function placesHere(raw: unknown): Promise<ActionResult<{ places: H
     },
   };
 }
+
+const likeInput = z.object({ placeId: z.uuid(), like: z.boolean() });
+
+/** Like or unlike a place (double-tap, or the heart). Likes earn no points. */
+export async function likePlace(
+  raw: unknown,
+): Promise<ActionResult<{ total: number; friends: number; mine: boolean }>> {
+  const parsed = likeInput.safeParse(raw);
+  if (!parsed.success) return fail('invalid_input');
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('set_place_like', {
+    p_place: parsed.data.placeId,
+    p_like: parsed.data.like,
+  });
+  if (error) return { ok: false, ...fromDbError(error) };
+  const row = data?.[0];
+  return {
+    ok: true,
+    data: row
+      ? { total: row.total, friends: row.friends, mine: row.mine }
+      : { total: 0, friends: 0, mine: parsed.data.like },
+  };
+}

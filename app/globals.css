@@ -1100,6 +1100,66 @@ html[data-size='large'] {
   }
 }
 
+/* Likes (components/interactive/LikeButton): the heart gives a little bump when you like. */
+.sk-like-bump {
+  display: inline-flex;
+  animation: sk-like-bump 420ms var(--ease-spring) both;
+}
+@keyframes sk-like-bump {
+  0% {
+    scale: 0.6;
+  }
+  55% {
+    scale: 1.25;
+  }
+  100% {
+    scale: 1;
+  }
+}
+/* Requests bubble under the home heart (components/home/RequestsHeart), like Instagram's:
+   pops in as the app opens, stays a few seconds, then fades away by itself. */
+.sk-req-bubble {
+  transform-origin: top right;
+  animation: sk-req-bubble 5.5s var(--ease-out) 0.4s both;
+}
+.sk-req-bubble::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 16px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  rotate: 45deg;
+  border-radius: 2px;
+}
+@keyframes sk-req-bubble {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 -6px;
+  }
+  8%,
+  85% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.9;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-like-bump {
+    animation: none;
+  }
+  .sk-req-bubble {
+    animation: sk-req-bubble 5.5s step-end 0.4s both;
+  }
+}
+
 /* Live location (MapView `me`): you, as a blue dot with a soft pulse, the universal
    "this is you" marker. Blue on purpose, in every mood: it must never look like a place pin. */
 .sk-me {

@@ -6,6 +6,7 @@ import { FeedPost } from '@/components/feed/FeedPost';
 import { Stories } from '@/components/feed/Stories';
 import { CompanionPrompts } from '@/components/home/CompanionPrompts';
 import { HomeAside } from '@/components/home/HomeAside';
+import { RequestsHeart, RequestsHeartFallback } from '@/components/home/RequestsHeart';
 import { NavPill } from '@/components/motion/NavPill';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -199,6 +200,9 @@ function TopBar() {
         {copy.app.name}
       </h1>
       <div className="flex items-center md:hidden">
+        <Suspense fallback={<RequestsHeartFallback />}>
+          <RequestsHeart />
+        </Suspense>
         <Link href="/discover" aria-label={copy.nav.discover} className={icon}>
           <CompassIcon size={25} />
         </Link>

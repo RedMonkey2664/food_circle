@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { Avatar } from '@/components/social/Avatar';
 import { Card } from '@/components/ui/Card';
 import { copy } from '@/lib/copy';
-import { DoubleTapSave } from '@/components/interactive/DoubleTapSave';
+import { PlaceTaps } from '@/components/interactive/PlaceTaps';
 import type { Tier } from '@/lib/domain/tiers';
 import { visitAge } from '@/lib/domain/time';
 import type { Verdict } from '@/lib/domain/verdict';
 import { VISIBILITY_LABEL, type Visibility } from '@/lib/domain/visibility';
 import type { VisitDetails } from '@/lib/data/details';
+import type { PlaceLikes } from '@/lib/domain/likes';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
 import { RelationshipTag } from './RelationshipTag';
 import { VerdictDetails } from './VerdictDetails';
@@ -31,6 +32,8 @@ export type VerdictCardData = {
   details?: VisitDetails;
   /** Phase 5: show "Save to Want to go" (someone else's verdict, with a place). */
   saved?: boolean;
+  /** Likes on the place (the heart under feed posts). */
+  likes?: PlaceLikes;
 };
 
 /**
@@ -40,7 +43,7 @@ export type VerdictCardData = {
 export function VerdictCard({ data }: { data: VerdictCardData }) {
   const tone = data.tier === 'friend' ? 'friend' : data.tier === 'public' ? 'public' : 'default';
   return (
-    <DoubleTapSave placeId={data.place?.id} fromVisit={data.visitId}>
+    <PlaceTaps placeId={data.place?.id} placeName={data.place?.name} fromVisit={data.visitId}>
       <Card tone={tone}>
         {data.author ? (
           <div className="flex items-center gap-2">
@@ -101,6 +104,6 @@ export function VerdictCard({ data }: { data: VerdictCardData }) {
         </div>
         {data.details ? <VerdictDetails details={data.details} /> : null}
       </Card>
-    </DoubleTapSave>
+    </PlaceTaps>
   );
 }

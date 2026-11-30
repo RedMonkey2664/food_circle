@@ -32,6 +32,8 @@ import { myWantToGoIds } from '@/lib/data/diary';
 import { PlaceFixes } from '@/components/place/PlaceFixes';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
 import { googleMapsUrl } from '@/lib/domain/mapsLink';
+import { LikeButton } from '@/components/interactive/LikeButton';
+import { NO_LIKES, placeLikes } from '@/lib/data/likes';
 
 const FILTERS: TierFilter[] = ['friends', 'friends_following', 'everyone'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -94,15 +96,17 @@ async function PlaceContent({
   if (!place) notFound();
   if (place.mergedFrom) redirect(`/place/${place.id}`);
 
-  const [summary, verdicts, friendsExist, topDishes, wantIds, extras, photos] = await Promise.all([
-    getPlaceSummary(place.id),
-    getPlaceVerdicts(place.id, filter),
-    hasFriends(),
-    placeTopDishes(place.id),
-    myWantToGoIds(),
-    getPlaceExtras(place.id),
-    getPlaceGallery(place.id),
-  ]);
+  const [summary, verdicts, friendsExist, topDishes, wantIds, extras, photos, likes] =
+    await Promise.all([
+      getPlaceSummary(place.id),
+      getPlaceVerdicts(place.id, filter),
+      hasFriends(),
+      placeTopDishes(place.id),
+      myWantToGoIds(),
+      getPlaceExtras(place.id),
+      getPlaceGallery(place.id),
+      placeLikes([place.id]),
+    ]);
 
   const mine = verdicts.find((v) => v.tierNumber === 0);
   const byTier = (n: number) => verdicts.filter((v) => v.tierNumber === n);
@@ -151,6 +155,14 @@ async function PlaceContent({
             <div className="mt-3">
               <DietBadges flags={place.dietFlags} />
             </div>
+            {/* Likes: everyone, with friends beside it (never one blended score). */}
+            <LikeButton
+              placeId={place.id}
+              placeName={place.name}
+              initial={likes.get(place.id) ?? NO_LIKES}
+              full
+              className="mt-2 -ml-2.5"
+            />
           </header>
 
           <PlaceAbout place={place} extras={extras} photos={photos} />

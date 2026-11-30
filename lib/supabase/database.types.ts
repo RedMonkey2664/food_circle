@@ -349,6 +349,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"place_likes": {
+                  Row: {
+                    "created_at": string,"place_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"place_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"place_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_likes_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "place_likes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"place_media": {
                   Row: {
                     "author": string | null,"file_title": string,"height": number | null,"id": string,"licence": string | null,"licence_url": string | null,"page_url": string,"place_id": string,"position": number,"source": string,"thumb_url": string,"width": number | null
@@ -963,6 +989,11 @@ isOneToOne: false
               "area_name": string,"area_slug": string,"brand_name": string,"cuisine_tags": (string)[],"diet_flags": (string)[],"id": string,"lat": number,"lng": number,"merged_into": string,"name": string,"status": Database["public"]['Enums']["place_status"],"type": Database["public"]['Enums']["place_type"]
             }[]
                            },
+"get_place_likes":
+{ Args: { "p_places": (string)[] }; Returns: {
+              "friends": number,"mine": boolean,"place_id": string,"total": number
+            }[]
+                           },
 "get_place_summary":
 { Args: { "p_place": string }; Returns: {
               "go_count": number,"only_for_count": number,"skip_count": number,"tier": number,"went": number
@@ -1090,6 +1121,11 @@ isOneToOne: false
 "search_places":
 { Args: { "p_lat"?: number,"p_limit"?: number,"p_lng"?: number,"p_query": string }; Returns: {
               "area_name": string,"diet_flags": (string)[],"distance_m": number,"id": string,"name": string,"rank": number,"type": Database["public"]['Enums']["place_type"]
+            }[]
+                           },
+"set_place_like":
+{ Args: { "p_like": boolean,"p_place": string }; Returns: {
+              "friends": number,"mine": boolean,"place_id": string,"total": number
             }[]
                            },
 "set_showcase":
