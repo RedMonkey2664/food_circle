@@ -78,6 +78,10 @@ const BY_BASIC: Record<string, PlaceType> = {
   non_alcoholic_beverage_venue: 'cafe',
   smoothie_juice_bar: 'cafe',
   bar: 'bar',
+  // Nightlife (2026-12-01, human request: many bars and pubs were missing).
+  lounge: 'bar',
+  dance_club: 'bar',
+  brewery: 'bar',
   food_truck_stand: 'street_stall',
 };
 
@@ -98,6 +102,13 @@ const BY_CAT: Record<string, PlaceType> = {
   food_stand: 'street_stall',
   street_vendor: 'street_stall',
   food_truck: 'street_stall',
+  // Pubs that Overture files under restaurants or eateries.
+  gastropub: 'bar',
+  bar_and_grill_restaurant: 'bar',
+  pub: 'bar',
+  irish_pub: 'bar',
+  beer_garden: 'bar',
+  brewpub: 'bar',
 };
 
 // Categories that look like food but are not somewhere you go to eat.
@@ -107,6 +118,9 @@ const NOT_A_PLACE_TO_EAT = new Set([
   'personal_chef',
   'custom_cakes_shop',
   'food_bank',
+  // Lounges you can't walk into for a drink.
+  'airport_lounge',
+  'executive_lounge',
 ]);
 
 export function placeTypeFor(basic: string | null, cat: string | null): PlaceType | null {

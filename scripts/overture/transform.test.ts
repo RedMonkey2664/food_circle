@@ -39,6 +39,14 @@ describe('placeTypeFor', () => {
     expect(placeTypeFor('food_and_beverage_store', 'grocery_store')).toBeNull();
     expect(placeTypeFor('fashion_and_apparel_store', 'clothing_store')).toBeNull();
   });
+  it('counts lounges, clubs, breweries and gastropubs as bars, not airport lounges', () => {
+    expect(placeTypeFor('lounge', 'lounge')).toBe('bar');
+    expect(placeTypeFor('dance_club', 'dance_club')).toBe('bar');
+    expect(placeTypeFor('brewery', 'brewery')).toBe('bar');
+    expect(placeTypeFor('casual_eatery', 'gastropub')).toBe('bar');
+    expect(placeTypeFor('restaurant', 'bar_and_grill_restaurant')).toBe('bar');
+    expect(placeTypeFor('lounge', 'airport_lounge')).toBeNull();
+  });
   it('skips caterers and delivery-only kitchens', () => {
     expect(placeTypeFor('food_service', 'caterer')).toBeNull();
   });
