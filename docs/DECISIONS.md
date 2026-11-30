@@ -448,3 +448,6 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - Account privacy: a Public / Private switch in your profile settings (profiles.is_private; the existing trigger already approves pending follow requests when an account goes public, as on Instagram, which the human chose).
 - Followers: human decision "hide counts and lists". Profiles now show places, friends and badges; follower and following counts and lists are gone from profiles. Following itself stays (it is one of the three trust tiers in PRODUCT_SPEC). Your own followers can still be managed from a settings link only you see.
 - Friends lists, Instagram rules, enforced in the database (get_friends_of, private.can_see_friends_of; pgTAP rpc_friend_lists): anyone signed in sees a public account's friends; a private account's friends only its friends and approved followers; blocks hide the list, and blocked people are left out of lists. Each person in a list has the usual Follow / Add friend buttons.
+
+### Halal removed from onboarding (2026-11-30, human request)
+- The diet preference step in onboarding no longer offers Halal. The value stays valid in the database and validation so existing profiles are untouched; place diet badges (incl. halal) are unchanged.

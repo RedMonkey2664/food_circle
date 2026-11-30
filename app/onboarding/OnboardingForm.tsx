@@ -179,7 +179,7 @@ export function OnboardingForm({ areas, initial, next }: Props) {
           Pick any. Used for filters, never shown as a judgement.
         </p>
         <div className="flex flex-wrap gap-2">
-          {DIET_PREFS.map((d) => (
+          {DIET_PREFS.filter((d) => d !== 'halal').map((d) => (
             <label key={d} className="relative">
               <input type="checkbox" name="dietPrefs" value={d} className="peer sr-only" />
               <span className="border-line bg-surface peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center rounded-[var(--radius-pill)] border-2 px-4 font-medium peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2">
