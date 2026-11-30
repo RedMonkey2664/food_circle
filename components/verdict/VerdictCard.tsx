@@ -37,6 +37,8 @@ export type VerdictCardData = {
   likes?: PlaceLikes;
   /** Friends tagged on this visit ("with Bilal and Priya"). */
   tags?: VisitTag[];
+  /** The viewer was tagged here: still to answer ('pending'), or already reposted. */
+  myTag?: 'pending' | 'reposted';
 };
 
 /**

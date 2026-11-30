@@ -50,6 +50,8 @@ export async function homeFeed(tab: FeedTab, cursorRaw?: string): Promise<FeedPa
       tier: tierFromNumber(r.tier) ?? undefined,
       groupName: tab.startsWith('group:') ? null : r.group_name,
   }));
+  const { data: claims } = await supabase.auth.getClaims();
+  const meId = claims?.claims?.sub ?? null;
   const [withD, saved, likes, tags] = await Promise.all([
     withDetails(items).then(withAuthorBadges),
     myWantToGoIds(),
@@ -58,7 +60,14 @@ export async function homeFeed(tab: FeedTab, cursorRaw?: string): Promise<FeedPa
   ]);
   return {
     items: withD.map((i) => {
-      const withTags = { ...i, tags: tags.get(i.visitId) ?? [] };
+      const list = tags.get(i.visitId) ?? [];
+      // Was I tagged here? Then the post itself offers Repost (Instagram-style).
+      const mine = meId ? list.find((t) => t.userId === meId) : undefined;
+      const withTags = {
+        ...i,
+        tags: list,
+        ...(mine ? { myTag: mine.reposted ? ('reposted' as const) : ('pending' as const) } : {}),
+      };
       return i.place
         ? {
             ...withTags,

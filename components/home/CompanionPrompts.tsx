@@ -34,9 +34,11 @@ export async function CompanionPrompts() {
                   {t.at(tag.placeName)}
                 </Link>
               </p>
-              <div className="mt-1.5">
-                <VerdictPill verdict={tag.verdict} onlyForText={tag.onlyForText} />
-              </div>
+              {tag.verdict ? (
+                <div className="mt-1.5">
+                  <VerdictPill verdict={tag.verdict} onlyForText={tag.onlyForText} />
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -75,10 +75,24 @@ export async function repostTag(raw: unknown): Promise<ActionResult<{ visitId: s
   if (error) return { ok: false, ...fromDbError(error) };
   const tag = (tags ?? []).find((t) => t.visit_id === id.data.visitId);
   if (!tag) return fail('not_found');
+  // Older databases return the tag without the verdict: read it from the visit (visible to the
+  // tagged friend whenever they can see the post).
+  let verdict = tag.verdict as typeof tag.verdict | undefined;
+  let onlyFor = tag.only_for_text as string | null | undefined;
+  if (!verdict) {
+    const { data: v } = await supabase
+      .from('visits')
+      .select('verdict, only_for_text')
+      .eq('id', tag.visit_id)
+      .maybeSingle();
+    if (!v) return fail('not_found');
+    verdict = v.verdict;
+    onlyFor = v.only_for_text;
+  }
   const logged = await logVisit({
     placeId: tag.place_id,
-    verdict: tag.verdict,
-    ...(tag.verdict === 'only_for' && tag.only_for_text ? { onlyForText: tag.only_for_text } : {}),
+    verdict,
+    ...(verdict === 'only_for' && onlyFor ? { onlyForText: onlyFor } : {}),
     visibility: me.defaultVisibility,
     visitedOn: tag.visited_on,
   });

@@ -539,6 +539,8 @@ export const copy = {
     repostDone: (place: string) => `Reposted ${place} to your log`,
     ownVerdict: 'My own verdict',
     repostHint: 'Repost copies their verdict to your log, on the same day.',
+    youWereTagged: (name: string) => `${name} tagged you here`,
+    youReposted: 'You reposted this',
   },
   achieve: {
     title: 'Achievements',

@@ -16,6 +16,7 @@ import { PhotoSwipe } from './PhotoSwipe';
 import { Poster } from './Poster';
 import { SkoopVerdict, VerdictStamp } from './SkoopVerdict';
 import { TaggedWith } from './TaggedWith';
+import { RepostButton } from '@/components/home/RepostButton';
 
 const t = copy.feed;
 const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]).includes(o);
@@ -131,6 +132,22 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
           details={d}
         />
         {data.tags?.length ? <TaggedWith tags={data.tags} /> : null}
+        {data.myTag === 'pending' ? (
+          <div className="border-primary/40 bg-primary-soft flex flex-wrap items-center gap-2 rounded-[18px] border p-3">
+            <p className="min-w-0 flex-1 text-sm font-semibold">
+              {copy.companions.youWereTagged(author.displayName)}
+            </p>
+            <RepostButton visitId={data.visitId} placeName={place.name} />
+            <Link
+              href={`/log?place=${place.id}&date=${data.visitedOn}`}
+              className="border-line bg-surface flex min-h-11 items-center rounded-full border px-3.5 text-sm font-semibold"
+            >
+              {copy.companions.ownVerdict}
+            </Link>
+          </div>
+        ) : data.myTag === 'reposted' ? (
+          <p className="text-go text-sm font-bold">✓ {copy.companions.youReposted}</p>
+        ) : null}
         {d?.note ? (
           <details className="group">
             <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
