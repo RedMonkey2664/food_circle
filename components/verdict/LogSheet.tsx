@@ -15,6 +15,7 @@ import type { Visibility } from '@/lib/domain/visibility';
 import { LogFeedback } from '@/components/compete/LogFeedback';
 import { PhotoGrid } from '@/components/review/PhotoGrid';
 import { QuickExtras } from '@/components/review/QuickExtras';
+import { TagFriends, type TaggableFriend } from '@/components/review/TagFriends';
 import { saveReview } from '@/lib/actions/review';
 import { VerdictButtons } from './VerdictButtons';
 import { VerdictLabel } from './VerdictLabel';
@@ -29,6 +30,8 @@ type Props = {
   place: { id: string; name: string; areaName: string | null };
   /** The signed-in user (photos upload into their own folder). */
   userId: string;
+  /** Friends who can be tagged (they can repost it). */
+  friends?: TaggableFriend[];
   defaultVisibility: Visibility;
   isPrivateAccount: boolean;
   counts: { friends: number; followers: number };
@@ -46,6 +49,7 @@ type Props = {
 export function LogSheet({
   place,
   userId,
+  friends = [],
   defaultVisibility,
   isPrivateAccount,
   counts,
@@ -115,6 +119,9 @@ export function LogSheet({
           </p>
           <p className="text-muted text-xs">{copy.review.photoHint}</p>
           <PhotoGrid visitId={saved.visitId} userId={userId} kind="review" initial={[]} />
+        </div>
+        <div className="border-line mt-4 border-t pt-4">
+          <TagFriends visitId={saved.visitId} friends={friends} />
         </div>
         {saved.verdict === 'only_for' ? (
           saved.dishes?.length ? (

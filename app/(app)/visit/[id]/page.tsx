@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { DeleteVisit } from '@/components/review/DeleteVisit';
 import { ReviewEditor } from '@/components/review/ReviewEditor';
+import { TagFriends } from '@/components/review/TagFriends';
 import { VerdictLabel } from '@/components/verdict/VerdictLabel';
 import { requireOnboardedUser } from '@/lib/auth';
 import { copy } from '@/lib/copy';
 import { visitDetails } from '@/lib/data/details';
+import { myFriendsForTagging } from '@/lib/data/tags';
 import { OCCASIONS, type Occasion } from '@/lib/domain/review';
 import { createClient } from '@/lib/supabase/server';
 
@@ -30,7 +32,13 @@ async function VisitEditor({ params }: { params: PageProps<'/visit/[id]'>['param
   if (!visit?.place) notFound();
   // Memories were removed from this page (2026-11-30, human request: too long). Any memory
   // already saved stays in the database and in takeout.
-  const details = (await visitDetails([id])).get(id);
+  const [detailsMap, tagged, friends] = await Promise.all([
+    visitDetails([id]),
+    supabase.from('visit_companions').select('user_id, status').eq('visit_id', id),
+    myFriendsForTagging(me.id),
+  ]);
+  const details = detailsMap.get(id);
+  const tags = (tagged.data ?? []).filter((c) => c.status !== 'dismissed');
 
   return (
     <>
@@ -58,6 +66,15 @@ async function VisitEditor({ params }: { params: PageProps<'/visit/[id]'>['param
           }}
         />
       </div>
+
+      <section className="border-line bg-surface mt-5 rounded-[var(--radius-card)] border p-4 md:p-6">
+        <TagFriends
+          visitId={id}
+          friends={friends}
+          initial={tags.map((c) => c.user_id)}
+          reposted={tags.filter((c) => c.status === 'added').map((c) => c.user_id)}
+        />
+      </section>
 
       <div className="mt-6 mb-4">
         <DeleteVisit visitId={id} />

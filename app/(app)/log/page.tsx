@@ -12,6 +12,7 @@ import { placeTopDishes } from '@/lib/data/details';
 import { myGroups } from '@/lib/data/groups';
 import { getPlace, searchPlaces } from '@/lib/data/places';
 import { profileStats } from '@/lib/data/profile';
+import { myFriendsForTagging } from '@/lib/data/tags';
 
 export const metadata = { title: 'Log a place' };
 // The log screen is a spice-orange takeover; tint the browser/status bar to match.
@@ -55,10 +56,11 @@ async function LogContent({ searchParams }: { searchParams: PageProps<'/log'>['s
   if (!UUID_RE.test(placeParam)) notFound();
   const place = await getPlace(placeParam);
   if (!place) notFound();
-  const [stats, groups, top] = await Promise.all([
+  const [stats, groups, top, friends] = await Promise.all([
     profileStats(me.id),
     myGroups(),
     placeTopDishes(place.id),
+    myFriendsForTagging(me.id),
   ]);
   const dishSuggestions = [...new Set([...top.values()].flat().map((d) => d.name))].slice(0, 6);
 
@@ -69,6 +71,7 @@ async function LogContent({ searchParams }: { searchParams: PageProps<'/log'>['s
         <LogSheet
           place={{ id: place.id, name: place.name, areaName: place.areaName }}
           userId={me.id}
+          friends={friends}
           defaultVisibility={me.defaultVisibility}
           initialDate={initialDate}
           isPrivateAccount={me.isPrivate}

@@ -5,6 +5,7 @@ import { withDetails } from '@/lib/data/details';
 import { parseCursor } from '@/lib/data/feed';
 import { mapCard } from '@/lib/domain/mapCard';
 import { VISIBILITIES, type Visibility } from '@/lib/domain/visibility';
+import type { Verdict } from '@/lib/domain/verdict';
 import { createClient } from '@/lib/supabase/server';
 
 const PAGE = 20;
@@ -120,6 +121,11 @@ export type CompanionTag = {
   placeName: string;
   visitedOn: string;
   byName: string;
+  byUsername: string;
+  byAvatarUrl: string | null;
+  /** What they said, so "Repost" can copy it in one tap. */
+  verdict: Verdict;
+  onlyForText: string | null;
 };
 
 export async function myCompanionTags(): Promise<CompanionTag[]> {
@@ -131,6 +137,10 @@ export async function myCompanionTags(): Promise<CompanionTag[]> {
     placeName: r.place_name,
     visitedOn: r.visited_on,
     byName: r.by_display_name,
+    byUsername: r.by_username,
+    byAvatarUrl: r.by_avatar_url,
+    verdict: r.verdict,
+    onlyForText: r.only_for_text,
   }));
 }
 

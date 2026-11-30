@@ -15,6 +15,7 @@ import { FoodRing } from './FoodRing';
 import { PhotoSwipe } from './PhotoSwipe';
 import { Poster } from './Poster';
 import { SkoopVerdict, VerdictStamp } from './SkoopVerdict';
+import { TaggedWith } from './TaggedWith';
 
 const t = copy.feed;
 const isOccasion = (o: string): o is Occasion => (OCCASIONS as readonly string[]).includes(o);
@@ -129,6 +130,7 @@ export function FeedPost({ data, ring = 'donut' }: { data: VerdictCardData; ring
           author={author.displayName}
           details={d}
         />
+        {data.tags?.length ? <TaggedWith tags={data.tags} /> : null}
         {d?.note ? (
           <details className="group">
             <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">

@@ -5,6 +5,7 @@ import { myWantToGoIds } from '@/lib/data/diary';
 import { tierFromNumber } from '@/lib/domain/tiers';
 import { createClient } from '@/lib/supabase/server';
 import { NO_LIKES, placeLikes } from '@/lib/data/likes';
+import { visitTags } from '@/lib/data/tags';
 
 /** 'friends', 'following', or one of my groups as 'group:<uuid>' (P3-05). */
 export type FeedTab = 'friends' | 'following' | `group:${string}`;
@@ -49,17 +50,23 @@ export async function homeFeed(tab: FeedTab, cursorRaw?: string): Promise<FeedPa
       tier: tierFromNumber(r.tier) ?? undefined,
       groupName: tab.startsWith('group:') ? null : r.group_name,
   }));
-  const [withD, saved, likes] = await Promise.all([
+  const [withD, saved, likes, tags] = await Promise.all([
     withDetails(items).then(withAuthorBadges),
     myWantToGoIds(),
     placeLikes(items.flatMap((i) => (i.place ? [i.place.id] : []))),
+    visitTags(items.map((i) => i.visitId)),
   ]);
   return {
-    items: withD.map((i) =>
-      i.place
-        ? { ...i, saved: saved.has(i.place.id), likes: likes.get(i.place.id) ?? NO_LIKES }
-        : i,
-    ),
+    items: withD.map((i) => {
+      const withTags = { ...i, tags: tags.get(i.visitId) ?? [] };
+      return i.place
+        ? {
+            ...withTags,
+            saved: saved.has(i.place.id),
+            likes: likes.get(i.place.id) ?? NO_LIKES,
+          }
+        : withTags;
+    }),
     nextCursor: rows.length > PAGE && last ? `${last.logged_at}_${last.visit_id}` : null,
   };
 }

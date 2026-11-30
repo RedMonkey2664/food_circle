@@ -58,6 +58,8 @@ export const copy = {
     requests: 'Requests',
     requestsLabel: (n: number) =>
       n === 0 ? 'Requests' : n === 1 ? 'Requests: 1 new' : `Requests: ${n} new`,
+    tagBubble: (n: number) =>
+      n === 1 ? 'A friend tagged you. Repost it?' : `${n} friends tagged you. Repost?`,
     requestBubble: (name: string, n: number) =>
       n <= 1 ? `${name} sent you a request` : `${name} and ${n - 1} more sent you requests`,
     backToTop: 'Back to top',
@@ -517,6 +519,26 @@ export const copy = {
     tagged: (name: string, place: string) => `${name} tagged you at ${place}.`,
     add: 'Add to my log',
     dismiss: 'Not me',
+    // Tag friends and repost (2026-12-01)
+    pickTitle: 'Tag friends who were with you',
+    pickHint: 'They can repost it to their own log in one tap.',
+    noFriends: 'Add friends to tag them here.',
+    findFriends: 'Find friends',
+    save: (n: number) => (n === 0 ? 'Remove tags' : n === 1 ? 'Tag 1 friend' : `Tag ${n} friends`),
+    saving: 'Tagging…',
+    saved: (n: number) =>
+      n === 0 ? 'Tags removed' : n === 1 ? 'Tagged 1 friend' : `Tagged ${n} friends`,
+    failed: 'Could not tag. Try again.',
+    reposted: 'reposted',
+    tagLabel: (name: string, on: boolean) => (on ? `Untag ${name}` : `Tag ${name}`),
+    taggedYou: (name: string) => `${name} tagged you`,
+    at: (place: string) => `at ${place}`,
+    said: 'said',
+    repost: 'Repost',
+    reposting: 'Reposting…',
+    repostDone: (place: string) => `Reposted ${place} to your log`,
+    ownVerdict: 'My own verdict',
+    repostHint: 'Repost copies their verdict to your log, on the same day.',
   },
   achieve: {
     title: 'Achievements',

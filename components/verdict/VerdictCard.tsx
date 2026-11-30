@@ -13,6 +13,7 @@ import type { PlaceLikes } from '@/lib/domain/likes';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
 import { RelationshipTag } from './RelationshipTag';
 import { VerdictDetails } from './VerdictDetails';
+import type { VisitTag } from '@/lib/domain/tags';
 
 export type VerdictCardData = {
   visitId: string;
@@ -34,6 +35,8 @@ export type VerdictCardData = {
   saved?: boolean;
   /** Likes on the place (the heart under feed posts). */
   likes?: PlaceLikes;
+  /** Friends tagged on this visit ("with Bilal and Priya"). */
+  tags?: VisitTag[];
 };
 
 /**

@@ -36,7 +36,9 @@ export function RequestsHeartFallback() {
  */
 export async function RequestsHeart() {
   const me = await requireOnboardedUser();
-  const { count, latest } = await waitingRequests(me.id);
+  const { count: requests, latest, tags } = await waitingRequests(me.id);
+  // Requests and tags waiting for a repost both light up the heart.
+  const count = requests + tags;
   const t = copy.interactive;
   return (
     <span className="relative">
@@ -51,7 +53,16 @@ export async function RequestsHeart() {
           </span>
         ) : null}
       </Link>
-      {count > 0 && latest ? (
+      {requests === 0 && tags > 0 ? (
+        <span
+          aria-hidden
+          className="sk-req-bubble absolute top-full right-0 z-40 mt-1.5 flex items-center gap-1.5 rounded-2xl bg-[#ff3040] px-3 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]"
+        >
+          <span aria-hidden>↻</span>
+          {t.tagBubble(tags)}
+        </span>
+      ) : null}
+      {requests > 0 && latest ? (
         <Link
           href="/friends?tab=requests"
           aria-hidden
@@ -59,7 +70,7 @@ export async function RequestsHeart() {
           className="sk-req-bubble absolute top-full right-0 z-40 mt-1.5 flex items-center gap-2 rounded-2xl bg-[#ff3040] py-1.5 pr-3 pl-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]"
         >
           <Avatar name={latest.displayName} url={latest.avatarUrl} size={24} />
-          {t.requestBubble(latest.displayName, count)}
+          {t.requestBubble(latest.displayName, requests)}
         </Link>
       ) : null}
     </span>

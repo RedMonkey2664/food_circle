@@ -951,7 +951,7 @@ isOneToOne: false
                            },
 "get_my_companion_tags":
 { Args: Record<PropertyKey, never>; Returns: {
-              "by_display_name": string,"by_username": string,"place_id": string,"place_name": string,"visit_id": string,"visited_on": string
+              "by_avatar_url": string,"by_display_name": string,"by_username": string,"only_for_text": string,"place_id": string,"place_name": string,"verdict": Database["public"]['Enums']["verdict"],"visit_id": string,"visited_on": string
             }[]
                            },
 "get_my_groups":
@@ -1047,6 +1047,11 @@ isOneToOne: false
 "get_visit_feedback":
 { Args: { "p_visit": string }; Returns: {
               "reason": string,"unlocked": Json
+            }[]
+                           },
+"get_visit_tags":
+{ Args: { "p_visits": (string)[] }; Returns: {
+              "avatar_url": string,"display_name": string,"reposted": boolean,"user_id": string,"username": string,"visit_id": string
             }[]
                            },
 "get_year_recap":
