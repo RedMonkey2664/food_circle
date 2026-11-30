@@ -352,6 +352,8 @@ export const copy = {
     uploading: 'Uploading…',
     removePhoto: 'Remove photo',
     photoFailed: 'That photo could not be added. Try another one.',
+    /** With a short step code (open / shrink / upload / save) to help find what went wrong. */
+    photoFailedAt: (step: string) => `That photo could not be added (${step}). Try another one.`,
     deleteReview: 'Delete review',
     deleteConfirm: 'Delete your note, dishes and photos? Your verdict and its point stay.',
     done: 'Done',

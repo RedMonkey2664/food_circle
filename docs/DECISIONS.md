@@ -451,3 +451,4 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 
 ### Halal removed from onboarding (2026-11-30, human request)
 - The diet preference step in onboarding no longer offers Halal. The value stays valid in the database and validation so existing profiles are untouched; place diet badges (incl. halal) are unchanged.
+- (2026-11-30, follow-up) iPhones still failed: older iOS rejects createImageBitmap's imageOrientation option and cannot make bitmaps from HEIC. Photos now open through fallbacks (bitmap with rotation, then an <img>, which decodes HEIC upright, then a plain bitmap). A failed upload names the step (open / shrink / upload / save) to make reports actionable.

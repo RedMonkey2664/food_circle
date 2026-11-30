@@ -5,7 +5,7 @@ import { CloseIcon } from '@/components/ui/icons';
 import { addPhoto, removePhoto } from '@/lib/actions/review';
 import { copy } from '@/lib/copy';
 import { MAX_PHOTOS } from '@/lib/domain/review';
-import { compressPhoto } from '@/lib/images/compress';
+import { PhotoError, compressPhoto } from '@/lib/images/compress';
 import { createClient } from '@/lib/supabase/client';
 
 export type GridPhoto = { path: string; url: string };
@@ -40,20 +40,25 @@ export function PhotoGrid({
     setError(null);
     setUploading(true);
     const supabase = createClient();
+    let step = 'open';
     try {
       for (const file of [...files].slice(0, max - photos.length)) {
+        step = 'open';
         const { blob, width, height, type, ext } = await compressPhoto(file);
+        step = 'upload';
         const path = `${userId}/${visitId}/${crypto.randomUUID()}.${ext}`;
         const up = await supabase.storage
           .from('review-photos')
           .upload(path, blob, { contentType: type, upsert: false });
         if (up.error) throw up.error;
+        step = 'save';
         const r = await addPhoto({ visitId, path, width, height, kind });
         if (!r.ok) throw new Error(r.message);
         setPhotos((p) => [...p, { path, url: URL.createObjectURL(blob) }]);
       }
-    } catch {
-      setError(t.photoFailed);
+    } catch (e) {
+      console.error('photo upload failed', step, e);
+      setError(t.photoFailedAt(e instanceof PhotoError ? e.step : step));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
