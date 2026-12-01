@@ -238,6 +238,10 @@ export const copy = {
     been: 'Been',
     distance: formatDistance,
   },
+  personalise: {
+    title: 'Personalise',
+    hint: 'Your look, text size and story ring',
+  },
   theme: {
     title: 'Your look',
     hint: 'Pick a mood for SKOOP. Only you see it, and it follows you to every device.',

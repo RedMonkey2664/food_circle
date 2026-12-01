@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FoodRing } from '@/components/feed/FoodRing';
 import { RingPicker } from '@/components/feed/RingPicker';
 import { ThemePicker } from '@/components/theme/ThemePicker';
+import { PersonaliseSection } from '@/components/settings/PersonaliseSection';
 import { PrivacySwitch } from '@/components/settings/PrivacySwitch';
 import { myThemePrefs } from '@/lib/data/theme';
 import { DEFAULT_THEME } from '@/lib/domain/moods';
@@ -223,25 +224,19 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
       ) : null}
 
       {isSelf ? (
-        <section
-          id="look"
-          className="border-line bg-surface mt-4 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
-        >
-          <ThemePicker initial={theme ?? DEFAULT_THEME} />
-        </section>
-      ) : null}
-
-      {isSelf ? (
-        <section
-          id="story-ring"
-          className="border-line bg-surface mt-4 scroll-mt-20 rounded-[var(--radius-card)] border p-4"
-        >
-          <RingPicker
-            userId={profile.id}
-            initial={isRing(profile.storyRing) ? profile.storyRing : null}
-            me={{ displayName: profile.displayName, avatarUrl: profile.avatarUrl }}
-          />
-        </section>
+        // Everything about how SKOOP looks to you, in one collapsed dropdown.
+        <PersonaliseSection>
+          <section id="look" className="scroll-mt-20 py-4 first:pt-1">
+            <ThemePicker initial={theme ?? DEFAULT_THEME} />
+          </section>
+          <section id="story-ring" className="scroll-mt-20 pt-5">
+            <RingPicker
+              userId={profile.id}
+              initial={isRing(profile.storyRing) ? profile.storyRing : null}
+              me={{ displayName: profile.displayName, avatarUrl: profile.avatarUrl }}
+            />
+          </section>
+        </PersonaliseSection>
       ) : null}
 
       {isSelf ? (
