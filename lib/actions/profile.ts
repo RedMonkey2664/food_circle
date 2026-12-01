@@ -71,7 +71,7 @@ export async function setStoryRing(raw: unknown): Promise<ActionResult<null>> {
   return { ok: true, data: null };
 }
 
-/** Save my look (mood, time-of-day switching, text size). Only my own row (RLS). */
+/** Save my look (mood and text size). Only my own row (RLS). */
 export async function setThemePrefs(raw: unknown): Promise<ActionResult<null>> {
   const parsed = themePrefsSchema.safeParse(raw);
   if (!parsed.success) return fail('invalid_input');
@@ -82,7 +82,8 @@ export async function setThemePrefs(raw: unknown): Promise<ActionResult<null>> {
   if (!uid) return fail('not_authenticated');
   const { error } = await supabase
     .from('profiles')
-    .update({ ui_mode: p.mode, ui_mood: p.mood, ui_day: p.day, ui_night: p.night, ui_size: p.size })
+    // ui_mode stays 'one': day/night switching was removed (2026-12-01); the columns remain.
+    .update({ ui_mode: 'one', ui_mood: p.mood, ui_size: p.size })
     .eq('id', uid);
   if (error) return { ok: false, ...fromDbError(error) };
   return { ok: true, data: null };

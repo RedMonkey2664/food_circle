@@ -488,3 +488,7 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 
 ### Personalise dropdown on the profile (2026-12-01, human request)
 - The profile felt cluttered, so the theme picker (mood, text size) and the story ring picker now live in one collapsed "Personalise" dropdown. Tapping your avatar (change ring) or opening /u/you#look or #story-ring opens it and scrolls to the right part. Account privacy and the existing More dropdown are unchanged.
+
+### Six themes, one mode (2026-12-01, human request)
+- The "match the time of day" (day and night) mode is gone; there is one mode: you pick one theme. The picker now offers six: Original, Filter Coffee, Pista Kulfi (light) and Midnight Chai, Monsoon Pakora, Saffron Dusk (dark). Rose Falooda, Coconut Shore and Kokum Night were retired (their CSS removed). I chose which six; they are easy to swap.
+- No database change: ui_mode is always written as one, and ui_day / ui_night are no longer used or written. People whose saved theme was retired, or who used day/night, see Original (or their chosen one theme) until they pick again.

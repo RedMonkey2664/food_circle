@@ -1,46 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import {
-  activeMood,
-  DEFAULT_THEME,
-  MOODS,
-  parseThemePrefs,
-  themeBootScript,
-  UNTHEMED_PATH,
-} from './moods';
+import { DEFAULT_THEME, MOODS, parseThemePrefs, themeBootScript, UNTHEMED_PATH } from './moods';
 
-const at = (h: number) => new Date(2026, 10, 29, h, 30);
-
-describe('activeMood', () => {
-  it('shows the one chosen mood', () => {
-    expect(activeMood({ ...DEFAULT_THEME, mood: 'kokum' }, at(3))).toBe('kokum');
-  });
-
-  it('follows the clock in auto mode', () => {
-    const p = {
-      ...DEFAULT_THEME,
-      mode: 'auto' as const,
-      day: 'kulfi' as const,
-      night: 'dusk' as const,
-    };
-    expect(activeMood(p, at(5))).toBe('dusk');
-    expect(activeMood(p, at(6))).toBe('kulfi');
-    expect(activeMood(p, at(17))).toBe('kulfi');
-    expect(activeMood(p, at(18))).toBe('dusk');
+describe('moods', () => {
+  it('offers exactly six themes', () => {
+    expect(MOODS.map((m) => m.id)).toEqual([
+      'original',
+      'coffee',
+      'kulfi',
+      'chai',
+      'monsoon',
+      'dusk',
+    ]);
   });
 });
 
 describe('parseThemePrefs', () => {
   it('keeps valid fields and replaces bad ones with defaults', () => {
-    expect(
-      parseThemePrefs({ mode: 'auto', mood: 'neon', day: 'coffee', night: 7, size: 'large' }),
-    ).toEqual({
-      mode: 'auto',
-      mood: DEFAULT_THEME.mood,
-      day: 'coffee',
-      night: DEFAULT_THEME.night,
+    expect(parseThemePrefs({ mood: 'kulfi', size: 'large' })).toEqual({
+      mood: 'kulfi',
       size: 'large',
     });
+    expect(parseThemePrefs({ mood: 'neon', size: 7 })).toEqual(DEFAULT_THEME);
     expect(parseThemePrefs(null)).toEqual(DEFAULT_THEME);
+  });
+
+  it('falls back to Original for a retired theme, and ignores the old day/night fields', () => {
+    expect(parseThemePrefs({ mood: 'kokum', size: 'normal' }).mood).toBe('original');
+    expect(
+      parseThemePrefs({ mode: 'auto', mood: 'chai', day: 'coffee', night: 'dusk', size: 'normal' }),
+    ).toEqual({ mood: 'chai', size: 'normal' });
   });
 });
 

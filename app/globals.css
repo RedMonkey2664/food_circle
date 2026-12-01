@@ -921,7 +921,7 @@ html[data-mood] :is(h1, h2, h3, .font-display) {
 }
 
 /* Day moods share these. */
-html:is([data-mood='coffee'], [data-mood='kulfi'], [data-mood='falooda'], [data-mood='coconut']) {
+html:is([data-mood='coffee'], [data-mood='kulfi']) {
   color-scheme: light;
   --c-go: #2f7d4a;
   --c-go-soft: #e3f1e7;
@@ -958,35 +958,9 @@ html[data-mood='kulfi'] {
   --c-deep: #23302a;
   --c-on-deep: #fafcf8;
 }
-html[data-mood='falooda'] {
-  --c-bg: #fbf2f2;
-  --c-surface: #fffafa;
-  --c-ink: #33252a;
-  --c-muted: #7a636b;
-  --c-line: #f0dfe2;
-  --c-primary: #b8456a;
-  --c-primary-press: #993756;
-  --c-on-primary: #fffafa;
-  --c-primary-soft: #f7e3e8;
-  --c-deep: #33252a;
-  --c-on-deep: #fffafa;
-}
-html[data-mood='coconut'] {
-  --c-bg: #eef5f4;
-  --c-surface: #f9fcfc;
-  --c-ink: #1f2f33;
-  --c-muted: #586f73;
-  --c-line: #d6e5e3;
-  --c-primary: #1f7a80;
-  --c-primary-press: #186469;
-  --c-on-primary: #f9fcfc;
-  --c-primary-soft: #d9ebe9;
-  --c-deep: #1f2f33;
-  --c-on-deep: #f9fcfc;
-}
 
 /* Night moods share these: light verdict colours on dark, tinted dark paper for posters. */
-html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk'], [data-mood='kokum']) {
+html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk']) {
   color-scheme: dark;
   --c-go: #86d98a;
   --c-go-soft: #1f3324;
@@ -1053,21 +1027,8 @@ html[data-mood='dusk'] {
   --c-deep: #24224a;
   --c-on-deep: #ece8f7;
 }
-html[data-mood='kokum'] {
-  --c-bg: #1b1218;
-  --c-surface: #251a22;
-  --c-ink: #f3e4ec;
-  --c-muted: #b799aa;
-  --c-line: #3a2833;
-  --c-primary: #ff7aa8;
-  --c-primary-press: #ff98bc;
-  --c-on-primary: #1b1218;
-  --c-primary-soft: #3a2833;
-  --c-deep: #2e2029;
-  --c-on-deep: #f3e4ec;
-}
 /* Night moods: the paper grain would read as dust on dark; keep only a faint warm glow. */
-html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk'], [data-mood='kokum']) body {
+html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk']) body {
   background-image: radial-gradient(circle at 100% 0%, rgb(255 200 120 / 0.05) 0, transparent 40%);
 }
 /* Larger text, for anyone who wants it (a per-user setting, any mood). */

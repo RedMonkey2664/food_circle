@@ -10,15 +10,9 @@ export async function myThemePrefs(userId: string): Promise<ThemePrefs | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('profiles')
-    .select('ui_mode, ui_mood, ui_day, ui_night, ui_size')
+    .select('ui_mood, ui_size')
     .eq('id', userId)
     .maybeSingle();
   if (error || !data) return null;
-  return parseThemePrefs({
-    mode: data.ui_mode,
-    mood: data.ui_mood,
-    day: data.ui_day,
-    night: data.ui_night,
-    size: data.ui_size,
-  });
+  return parseThemePrefs({ mood: data.ui_mood, size: data.ui_size });
 }

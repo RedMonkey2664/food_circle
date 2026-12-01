@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  activeMood,
   MOODS,
   THEME_STORAGE_KEY,
   UNTHEMED_PATH,
@@ -10,9 +9,9 @@ import {
 } from '@/lib/domain/moods';
 
 /** Puts the right mood on <html> now (and the matching browser bar colour). */
-export function applyTheme(p: ThemePrefs, now: Date = new Date()) {
+export function applyTheme(p: ThemePrefs) {
   const root = document.documentElement;
-  const mood = UNTHEMED_PATH.test(window.location.pathname) ? 'original' : activeMood(p, now);
+  const mood = UNTHEMED_PATH.test(window.location.pathname) ? 'original' : p.mood;
   if (mood === 'original') root.removeAttribute('data-mood');
   else root.setAttribute('data-mood', mood);
   if (p.size === 'large') root.setAttribute('data-size', 'large');

@@ -5,7 +5,7 @@ import { toast } from '@/components/interactive/Toast';
 import { setThemePrefs } from '@/lib/actions/profile';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
-import { activeMood, MOODS, type MoodId, type ThemePrefs } from '@/lib/domain/moods';
+import { MOODS, type ThemePrefs } from '@/lib/domain/moods';
 import { applyTheme, readThemeLocally, saveThemeLocally } from './applyTheme';
 
 const t = copy.theme;
@@ -63,9 +63,8 @@ function MoodTile({
 }
 
 /**
- * Settings: "Your look". Pick one mood, or let SKOOP switch between a day mood and a night
- * mood with the clock; and choose larger text. Every change shows at once and is saved to
- * the account (so it follows you to other devices).
+ * Settings: "Your look". Pick one of six moods, and choose larger text. Every change shows at
+ * once and is saved to the account (so it follows you to other devices).
  */
 export function ThemePicker({ initial }: { initial: ThemePrefs }) {
   const [p, setP] = useState<ThemePrefs>(() => readThemeLocally() ?? initial);
@@ -88,21 +87,7 @@ export function ThemePicker({ initial }: { initial: ThemePrefs }) {
   }, [p]);
 
   const set = (patch: Partial<ThemePrefs>) => setP((prev) => ({ ...prev, ...patch }));
-  const grid = (ids: readonly MoodId[], field: 'mood' | 'day' | 'night') => (
-    <div role="radiogroup" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
-      {MOODS.filter((m) => ids.includes(m.id)).map((m) => (
-        <MoodTile
-          key={m.id}
-          mood={m}
-          name={`theme-${field}`}
-          on={p[field] === m.id}
-          onPick={() => set({ [field]: m.id })}
-        />
-      ))}
-    </div>
-  );
-  const all = MOODS.map((m) => m.id);
-  const now = MOODS.find((m) => m.id === activeMood(p));
+  const now = MOODS.find((m) => m.id === p.mood);
 
   return (
     <div className="space-y-5">
@@ -114,44 +99,19 @@ export function ThemePicker({ initial }: { initial: ThemePrefs }) {
 
       <div
         role="radiogroup"
-        aria-label={t.modeLabel}
-        className="bg-bg grid grid-cols-2 gap-1 rounded-full p-1"
+        aria-label={t.title}
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
       >
-        {(['one', 'auto'] as const).map((mode) => (
-          <label
-            key={mode}
-            className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-center rounded-full px-3 text-center text-sm font-semibold transition-colors duration-(--dur-quick)',
-              p.mode === mode ? 'bg-ink text-bg' : 'text-muted',
-            )}
-          >
-            <input
-              type="radio"
-              name="theme-mode"
-              className="sr-only"
-              checked={p.mode === mode}
-              onChange={() => set({ mode })}
-            />
-            {mode === 'one' ? t.one : t.auto}
-          </label>
+        {MOODS.map((m) => (
+          <MoodTile
+            key={m.id}
+            mood={m}
+            name="theme-mood"
+            on={p.mood === m.id}
+            onPick={() => set({ mood: m.id })}
+          />
         ))}
       </div>
-
-      {p.mode === 'one' ? (
-        grid(all, 'mood')
-      ) : (
-        <div className="space-y-4">
-          <section>
-            <h3 className="mb-1.5 text-sm font-semibold">{t.day}</h3>
-            {grid(all, 'day')}
-          </section>
-          <section>
-            <h3 className="mb-1.5 text-sm font-semibold">{t.night}</h3>
-            {grid(all, 'night')}
-          </section>
-          <p className="text-muted text-xs">{t.autoHint}</p>
-        </div>
-      )}
 
       <div>
         <h3 className="mb-1.5 text-sm font-semibold">{t.size}</h3>
