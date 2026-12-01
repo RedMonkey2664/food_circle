@@ -34,18 +34,18 @@ export const MOODS = [
     swatch: { bg: '#17120e', surface: '#211913', ink: '#f2e4d0', accent: '#ffb547' },
   },
   {
-    id: 'monsoon',
-    name: 'Monsoon Pakora',
-    vibe: 'Rainy, slow',
-    kind: 'night',
-    swatch: { bg: '#161b20', surface: '#1e252c', ink: '#e3e9ee', accent: '#e6b450' },
-  },
-  {
     id: 'dusk',
     name: 'Saffron Dusk',
     vibe: 'Evening plans',
     kind: 'night',
     swatch: { bg: '#15142a', surface: '#1e1c38', ink: '#ece8f7', accent: '#ff9e5e' },
+  },
+  {
+    id: 'kokum',
+    name: 'Kokum Night',
+    vibe: 'Playful, party mood',
+    kind: 'night',
+    swatch: { bg: '#1b1218', surface: '#251a22', ink: '#f3e4ec', accent: '#ff7aa8' },
   },
 ] as const;
 

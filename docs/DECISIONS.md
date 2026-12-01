@@ -492,3 +492,4 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 ### Six themes, one mode (2026-12-01, human request)
 - The "match the time of day" (day and night) mode is gone; there is one mode: you pick one theme. The picker now offers six: Original, Filter Coffee, Pista Kulfi (light) and Midnight Chai, Monsoon Pakora, Saffron Dusk (dark). Rose Falooda, Coconut Shore and Kokum Night were retired (their CSS removed). I chose which six; they are easy to swap.
 - No database change: ui_mode is always written as one, and ui_day / ui_night are no longer used or written. People whose saved theme was retired, or who used day/night, see Original (or their chosen one theme) until they pick again.
+- (Same day, human asked where the pink theme went.) Kokum Night (dark pink) is back and Monsoon Pakora is retired, so the six are: Original, Filter Coffee, Pista Kulfi, Midnight Chai, Saffron Dusk, Kokum Night.

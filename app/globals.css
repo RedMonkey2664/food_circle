@@ -960,7 +960,7 @@ html[data-mood='kulfi'] {
 }
 
 /* Night moods share these: light verdict colours on dark, tinted dark paper for posters. */
-html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk']) {
+html:is([data-mood='chai'], [data-mood='dusk'], [data-mood='kokum']) {
   color-scheme: dark;
   --c-go: #86d98a;
   --c-go-soft: #1f3324;
@@ -1001,19 +1001,6 @@ html[data-mood='chai'] {
   --c-deep: #2a2019;
   --c-on-deep: #f2e4d0;
 }
-html[data-mood='monsoon'] {
-  --c-bg: #161b20;
-  --c-surface: #1e252c;
-  --c-ink: #e3e9ee;
-  --c-muted: #95a3af;
-  --c-line: #2c353e;
-  --c-primary: #e6b450;
-  --c-primary-press: #efc570;
-  --c-on-primary: #161b20;
-  --c-primary-soft: #2c353e;
-  --c-deep: #232c34;
-  --c-on-deep: #e3e9ee;
-}
 html[data-mood='dusk'] {
   --c-bg: #15142a;
   --c-surface: #1e1c38;
@@ -1027,8 +1014,21 @@ html[data-mood='dusk'] {
   --c-deep: #24224a;
   --c-on-deep: #ece8f7;
 }
+html[data-mood='kokum'] {
+  --c-bg: #1b1218;
+  --c-surface: #251a22;
+  --c-ink: #f3e4ec;
+  --c-muted: #b799aa;
+  --c-line: #3a2833;
+  --c-primary: #ff7aa8;
+  --c-primary-press: #ff98bc;
+  --c-on-primary: #1b1218;
+  --c-primary-soft: #3a2833;
+  --c-deep: #2e2029;
+  --c-on-deep: #f3e4ec;
+}
 /* Night moods: the paper grain would read as dust on dark; keep only a faint warm glow. */
-html:is([data-mood='chai'], [data-mood='monsoon'], [data-mood='dusk']) body {
+html:is([data-mood='chai'], [data-mood='dusk'], [data-mood='kokum']) body {
   background-image: radial-gradient(circle at 100% 0%, rgb(255 200 120 / 0.05) 0, transparent 40%);
 }
 /* Larger text, for anyone who wants it (a per-user setting, any mood). */

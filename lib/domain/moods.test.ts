@@ -8,8 +8,8 @@ describe('moods', () => {
       'coffee',
       'kulfi',
       'chai',
-      'monsoon',
       'dusk',
+      'kokum',
     ]);
   });
 });
@@ -25,7 +25,7 @@ describe('parseThemePrefs', () => {
   });
 
   it('falls back to Original for a retired theme, and ignores the old day/night fields', () => {
-    expect(parseThemePrefs({ mood: 'kokum', size: 'normal' }).mood).toBe('original');
+    expect(parseThemePrefs({ mood: 'monsoon', size: 'normal' }).mood).toBe('original');
     expect(
       parseThemePrefs({ mode: 'auto', mood: 'chai', day: 'coffee', night: 'dusk', size: 'normal' }),
     ).toEqual({ mood: 'chai', size: 'normal' });
