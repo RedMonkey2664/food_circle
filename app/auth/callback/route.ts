@@ -13,5 +13,8 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, origin));
   }
-  return NextResponse.redirect(new URL('/login?error=callback', origin));
+  // Email links (password reset, sign-up confirmation) opened on another device or used twice
+  // fail here too: say so plainly instead of "sign-in did not finish".
+  const fromEmail = next === '/account/password' || searchParams.has('error_code');
+  return NextResponse.redirect(new URL(`/login?error=${fromEmail ? 'link' : 'callback'}`, origin));
 }

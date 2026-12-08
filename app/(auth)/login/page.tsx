@@ -13,6 +13,7 @@ import { Logo } from '@/components/brand/Logo';
 import { Footer } from '@/components/ui/Footer';
 import { GoogleIcon } from '@/components/ui/icons';
 import { PromisePreview } from '@/components/verdict/PromisePreview';
+import { PasswordAuth } from '@/components/auth/PasswordAuth';
 import { signInWithGoogle } from '@/lib/actions/auth';
 import { cn } from '@/lib/cn';
 import { APP_NAME } from '@/lib/config';
@@ -149,21 +150,31 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<'/login'>['
   const params = await searchParams;
   const next = typeof params.next === 'string' ? params.next : '';
   const errorText =
-    params.error === 'provider' ? t.providerOff : typeof params.error === 'string' ? t.error : null;
+    params.error === 'provider'
+      ? t.providerOff
+      : params.error === 'link'
+        ? t.linkExpired
+        : typeof params.error === 'string'
+          ? t.error
+          : null;
 
   return (
-    <form action={signInWithGoogle} className="space-y-3">
-      <input type="hidden" name="next" value={next} />
-      {errorText ? (
-        <p
-          role="alert"
-          className="bg-skip-soft text-skip rounded-[var(--radius-button)] px-3 py-2 text-sm"
-        >
-          {errorText}
-        </p>
-      ) : null}
-      <GoogleButton />
-    </form>
+    <>
+      <form action={signInWithGoogle} className="space-y-3">
+        <input type="hidden" name="next" value={next} />
+        {errorText ? (
+          <p
+            role="alert"
+            className="bg-skip-soft text-skip rounded-[var(--radius-button)] px-3 py-2 text-sm"
+          >
+            {errorText}
+          </p>
+        ) : null}
+        <GoogleButton />
+      </form>
+      {/* Email or username + password (2026-12-08). */}
+      <PasswordAuth next={next} />
+    </>
   );
 }
 

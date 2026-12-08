@@ -266,6 +266,12 @@ async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['
                 ⬇ {copy.takeout.entry} ›
               </Link>
             </div>
+            <Link
+              href="/account/password"
+              className="text-primary inline-flex min-h-11 items-center text-sm font-semibold"
+            >
+              🔑 {copy.authPassword.settingsLink} ›
+            </Link>
             <InstallPrompt />
             {pushKey ? (
               <NotificationsCard publicKey={pushKey} friendVerdicts={notifyVerdicts} />
