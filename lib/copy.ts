@@ -337,6 +337,7 @@ export const copy = {
     exists: 'An account with this email already exists. Sign in instead, or reset the password.',
     weak: 'Choose a longer, harder-to-guess password.',
     signUpFailed: 'Could not create the account. Please try again.',
+    badEmail: 'That email address is not accepted. Use a real inbox you can open.',
     checkEmail: (email: string) =>
       `Almost there: we sent a link to ${email}. Open it to confirm, then sign in.`,
     resetSent: 'If that account exists, we have emailed a link to set a new password.',

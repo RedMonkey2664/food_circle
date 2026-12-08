@@ -128,6 +128,7 @@ export async function signUpWithPassword(
   if (error) {
     if (/already registered|already exists/i.test(error.message)) return { error: a().exists };
     if (error.status === 429) return { error: a().tooMany };
+    if (error.code === 'email_address_invalid') return { error: a().badEmail };
     if (/password/i.test(error.message)) return { error: a().weak };
     return { error: a().signUpFailed };
   }
