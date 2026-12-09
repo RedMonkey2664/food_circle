@@ -1,10 +1,14 @@
 /**
- * pnpm seed:maharashtra [--refresh] [--dry-run] [--sql <dir>] [--env <file>]
+ * pnpm seed:food <preset> [--refresh] [--dry-run] [--sql <dir>] [--env <file>]
+ *   presets: maharashtra (pnpm seed:maharashtra), jaipur (pnpm seed:jaipur)
  *
  * Every restaurant, cafe, bar, bakery, sweet shop and street-food stall that Overture Maps
- * knows inside Maharashtra (2026-12-09, human request: "make sure each and every restaurant,
- * cafe and bar is covered in Mumbai and Maharashtra"). Open data only, never Zomato, Swiggy or
- * Google (CLAUDE.md rules 7-8).
+ * knows inside a state or district (2026-12-09, human requests: "each and every restaurant,
+ * cafe and bar in Mumbai and Maharashtra", then "entire Jaipur"). Open data only, never
+ * Zomato, Swiggy or Google (CLAUDE.md rules 7-8).
+ *
+ * Jaipur: the whole Jaipur district (Overture county boundary), every place under city "Jaipur",
+ * one area per town ("Chomu, Jaipur"). Maharashtra, as below; Thane city is filed as "Thane".
  *
  * Clipped to Overture's Maharashtra state boundary. Each place gets a district from the
  * district boundary it falls in; places in the Mumbai metro box (Greater Mumbai, Thane, Navi
@@ -39,28 +43,97 @@ const REFRESH = argv.includes('--refresh');
 const DRY_RUN = argv.includes('--dry-run');
 const SQL_DIR = arg('--sql');
 
-// Maharashtra's outer box (lets DuckDB skip files); the state polygon does the real clipping.
-const STATE_BOX = { xmin: 72.5, xmax: 80.95, ymin: 15.55, ymax: 22.1 };
+type Box = { xmin: number; xmax: number; ymin: number; ymax: number };
 // Mumbai metro (same box as seed:mumbai-bars): filed under city "Mumbai".
-const MUMBAI_BOX = { xmin: 72.74, xmax: 73.25, ymin: 18.85, ymax: 19.5 };
-const CACHE = join('data', 'raw', `overture-maharashtra-${RELEASE}.json`);
+const MUMBAI_BOX: Box = { xmin: 72.74, xmax: 73.25, ymin: 18.85, ymax: 19.5 };
+
+type Preset = {
+  label: string;
+  /** Overture state (division subtype 'region') the import is clipped to. */
+  state: string;
+  /** Outer box of that state (lets DuckDB skip files); the polygons do the real clipping. */
+  box: Box;
+  /** Only these districts (regex on the Overture county name); all of the state if absent. */
+  districts?: string;
+  /** Area slug prefix. */
+  prefix: string;
+  /** City a place is filed under. */
+  cityFor: (p: { lat: number; lng: number; district: string; town: string | null }) => string;
+  /** City an area is filed under (center = rough middle of its outline). */
+  areaCity: (a: {
+    district: string;
+    name: string;
+    kind: string;
+    center: { lat: number; lng: number };
+  }) => string;
+};
+
+const PRESETS: Record<string, Preset> = {
+  maharashtra: {
+    label: 'Maharashtra',
+    state: 'Maharashtra',
+    box: { xmin: 72.5, xmax: 80.95, ymin: 15.55, ymax: 22.1 },
+    prefix: 'mh',
+    // Thane city is its own city in the picker (human, 2026-12-09); the rest of the metro is Mumbai.
+    cityFor: (p) =>
+      p.town === 'Thane' ? 'Thane' : inBoxPt(p, MUMBAI_BOX) ? 'Mumbai' : districtName(p.district),
+    areaCity: (a) =>
+      a.kind === 'district'
+        ? a.district
+        : a.name === 'Thane'
+          ? 'Thane'
+          : inBoxPt(a.center, MUMBAI_BOX)
+            ? 'Mumbai'
+            : a.district,
+  },
+  jaipur: {
+    label: 'Jaipur district',
+    state: 'Rajasthan',
+    box: { xmin: 69.4, xmax: 78.3, ymin: 23.0, ymax: 30.2 },
+    districts: '^Jaipur( Rural)?( District)?$',
+    prefix: 'rj',
+    cityFor: () => 'Jaipur',
+    areaCity: () => 'Jaipur',
+  },
+};
+const presetName = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'maharashtra';
+const PRESET: Preset = (() => {
+  const p = PRESETS[presetName];
+  if (!p) throw new Error(`Unknown preset ${presetName}; use ${Object.keys(PRESETS).join(', ')}`);
+  return p;
+})();
+const STATE_BOX = PRESET.box;
+const CACHE = join('data', 'raw', `overture-${presetName}-${RELEASE}.json`);
+
+function inBoxPt(r: { lat: number; lng: number }, b: Box): boolean {
+  return r.lng >= b.xmin && r.lng <= b.xmax && r.lat >= b.ymin && r.lat <= b.ymax;
+}
 
 type Row = OvertureRow & { district: string; town: string | null; town_key: string | null };
-type AreaRaw = { key: string; name: string; district: string; kind: 'district' | 'town'; geojson: string };
+type AreaRaw = {
+  key: string;
+  name: string;
+  district: string;
+  kind: 'district' | 'town';
+  geojson: string;
+};
 
 const inBox = (a: string, b = STATE_BOX) =>
   `${a}.bbox.xmin BETWEEN ${b.xmin} AND ${b.xmax} AND ${a}.bbox.ymin BETWEEN ${b.ymin} AND ${b.ymax}`;
 
 /** "Mumbai Suburban District" -> "Mumbai Suburban"; "Pune" -> "Pune". */
 export const districtName = (raw: string) =>
-  raw.replace(/\s+district$/i, '').replace(/^mumbai (city|suburban)$/i, 'Mumbai').trim();
+  raw
+    .replace(/\s+district$/i, '')
+    .replace(/^mumbai (city|suburban)$/i, 'Mumbai')
+    .trim();
 
 async function fetchAll(): Promise<{ places: Row[]; areas: AreaRaw[] }> {
   if (!REFRESH && existsSync(CACHE)) {
     console.log(`  using cached ${CACHE}`);
     return JSON.parse(readFileSync(CACHE, 'utf8')) as { places: Row[]; areas: AreaRaw[] };
   }
-  console.log(`  querying Overture ${RELEASE} for Maharashtra (several minutes)...`);
+  console.log(`  querying Overture ${RELEASE} for ${PRESET.label} (several minutes)...`);
   const db = await DuckDBInstance.create(':memory:');
   const c = await db.connect();
   await c.run(
@@ -71,21 +144,22 @@ async function fetchAll(): Promise<{ places: Row[]; areas: AreaRaw[] }> {
     CREATE TABLE state AS
       SELECT geometry AS geom FROM ${divisions} d
        WHERE ${inBox('d')} AND d.country = 'IN' AND d.subtype = 'region'
-         AND d.names.primary = 'Maharashtra'`);
+         AND d.names.primary = '${PRESET.state}'`);
   await c.run(`
     CREATE TABLE districts AS
       SELECT d.id AS key, d.names.primary AS name, d.geometry AS geom
         FROM ${divisions} d, state s
        WHERE ${inBox('d')} AND d.country = 'IN' AND d.subtype = 'county'
          AND d.names.primary IS NOT NULL
-         AND ST_Within(ST_PointOnSurface(d.geometry), s.geom)`);
+         AND ST_Within(ST_PointOnSurface(d.geometry), s.geom)
+         ${PRESET.districts ? `AND regexp_matches(d.names.primary, '${PRESET.districts}')` : ''}`);
   await c.run(`
     CREATE TABLE towns AS
-      SELECT d.id AS key, d.names.primary AS name, d.geometry AS geom
-        FROM ${divisions} d, state s
+      SELECT DISTINCT d.id AS key, d.names.primary AS name, d.geometry AS geom
+        FROM ${divisions} d, districts x
        WHERE ${inBox('d')} AND d.country = 'IN' AND d.subtype = 'locality'
          AND d.names.primary IS NOT NULL
-         AND ST_Within(ST_PointOnSurface(d.geometry), s.geom)`);
+         AND ST_Within(ST_PointOnSurface(d.geometry), x.geom)`);
   await c.run(`
     CREATE TABLE pts AS
       SELECT p.id, p.names.primary AS name, ST_Y(p.geometry) AS lat, ST_X(p.geometry) AS lng,
@@ -131,11 +205,16 @@ async function fetchAll(): Promise<{ places: Row[]; areas: AreaRaw[] }> {
   return { places, areas };
 }
 
-const inMumbaiBox = (r: { lat: number; lng: number }) =>
-  r.lng >= MUMBAI_BOX.xmin &&
-  r.lng <= MUMBAI_BOX.xmax &&
-  r.lat >= MUMBAI_BOX.ymin &&
-  r.lat <= MUMBAI_BOX.ymax;
+/** Middle of an outline's bounding box (good enough to tell which city an area is in). */
+function roughCenter(geojson: string): { lat: number; lng: number } {
+  const nums = (geojson.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const xs = nums.filter((_, i) => i % 2 === 0);
+  const ys = nums.filter((_, i) => i % 2 === 1);
+  return {
+    lng: (Math.min(...xs) + Math.max(...xs)) / 2,
+    lat: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+}
 
 type AreaRow = { slug: string; name: string; kind: string; city: string; geojson: string };
 
@@ -152,8 +231,8 @@ function areaRows(raw: AreaRaw[], usedTowns: Set<string>): AreaRow[] {
     if (!slugify(name)) continue;
     const base =
       a.kind === 'district'
-        ? `mh-district-${slugify(district)}`
-        : `mh-${slugify(district)}-${slugify(name)}`;
+        ? `${PRESET.prefix}-district-${slugify(district)}`
+        : `${PRESET.prefix}-${slugify(district)}-${slugify(name)}`;
     let slug = base;
     for (let i = 2; seen.has(slug); i++) slug = `${base}-${i}`;
     seen.add(slug);
@@ -166,7 +245,7 @@ function areaRows(raw: AreaRaw[], usedTowns: Set<string>): AreaRow[] {
             ? name
             : `${name}, ${district}`,
       kind: 'region',
-      city: district,
+      city: PRESET.areaCity({ district, name, kind: a.kind, center: roughCenter(a.geojson) }),
       geojson: a.geojson,
     });
   }
@@ -183,7 +262,7 @@ const chunks = <T>(xs: T[], n: number) =>
   Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
 async function main() {
-  console.log('1/3 Fetching Maharashtra from Overture');
+  console.log(`1/3 Fetching ${PRESET.label} from Overture`);
   const { places, areas } = await fetchAll();
   const brands = JSON.parse(readFileSync(join('data', 'brands.json'), 'utf8')) as BrandDef[];
 
@@ -192,8 +271,7 @@ async function main() {
   for (const p of places) {
     const r = toImportRow(p, brands);
     if (!r || r.type === 'attraction') continue; // food places only
-    const district = districtName(p.district);
-    mapped.push({ ...r, city: inMumbaiBox(r) ? 'Mumbai' : district });
+    mapped.push({ ...r, city: PRESET.cityFor({ ...r, district: p.district, town: p.town }) });
     if (p.town_key) usedTowns.add(p.town_key);
   }
   const rows = dedupeRows(mapped);
@@ -229,11 +307,11 @@ async function main() {
       n += 1;
       const file = join(
         SQL_DIR,
-        `maharashtra-${String(n).padStart(3, '0')}-of-${String(total).padStart(3, '0')}.sql`,
+        `${presetName}-${String(n).padStart(3, '0')}-of-${String(total).padStart(3, '0')}.sql`,
       );
       writeFileSync(
         file,
-        `-- SKOOP: Maharashtra ${what}, batch ${n}/${total}. Run in order (areas first). Idempotent.\n${body}\n`,
+        `-- SKOOP: ${PRESET.label} ${what}, batch ${n}/${total}. Run in order (areas first). Idempotent.\n${body}\n`,
         'utf8',
       );
     };
@@ -276,7 +354,9 @@ async function main() {
     skipped += r?.skipped ?? 0;
     if ((i + 1) % 10 === 0) console.log(`  ${i + 1}/${parts.length} batches`);
   }
-  console.log(`3/3 Done: inserted ${inserted}, linked to existing ${linked}, already there ${skipped}`);
+  console.log(
+    `3/3 Done: inserted ${inserted}, linked to existing ${linked}, already there ${skipped}`,
+  );
 }
 
 main().catch((e: unknown) => {

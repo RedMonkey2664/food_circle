@@ -27,6 +27,7 @@ export const REGIONS: Region[] = [
   r('hyderabad', 'Hyderabad', 'Telangana', 'metro', 78.3, 78.63, 17.28, 17.56),
   r('chennai', 'Chennai', 'Tamil Nadu', 'metro', 80.13, 80.32, 12.9, 13.2),
   r('kolkata', 'Kolkata', 'West Bengal', 'metro', 88.25, 88.48, 22.45, 22.65),
+  r('thane', 'Thane', 'Maharashtra', 'metro', 72.91, 73.08, 19.13, 19.3),
   r('pune', 'Pune', 'Maharashtra', 'metro', 73.75, 74.0, 18.42, 18.64),
   r('ahmedabad', 'Ahmedabad', 'Gujarat', 'metro', 72.48, 72.7, 22.93, 23.12),
   r('jaipur', 'Jaipur', 'Rajasthan', 'metro', 75.7, 75.9, 26.8, 27.0),
