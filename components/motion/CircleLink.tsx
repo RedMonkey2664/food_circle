@@ -25,6 +25,7 @@ export function CircleOpenLink({ href, ...props }: LinkProps) {
   }, [router, href]);
   return (
     <Link
+      data-circle-link
       href={href}
       {...props}
       onClick={(e) => {
@@ -50,6 +51,7 @@ export function CircleCloseLink({
   const router = useRouter();
   return (
     <Link
+      data-circle-link
       href={href ?? fallbackHref}
       {...props}
       onClick={(e) => {

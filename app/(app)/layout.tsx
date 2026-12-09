@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { RouteSettled } from '@/components/motion/RouteSettled';
+import { WaveTransition } from '@/components/motion/WaveTransition';
 import { BackToTop } from '@/components/interactive/BackToTop';
 import { CommandBar } from '@/components/desk/CommandBar';
 import { PullToScoop } from '@/components/interactive/PullToScoop';
@@ -61,6 +62,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       </Suspense>
       <Suspense fallback={null}>
         <RouteSettled />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WaveTransition />
       </Suspense>
       <Suspense fallback={null}>
         <ThemeFromAccount />
