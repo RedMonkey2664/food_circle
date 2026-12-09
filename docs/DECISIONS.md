@@ -501,3 +501,8 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - /auth/confirm accepts token_hash links (works across devices) for when the email templates are pointed at it; /auth/callback failures from email links now say the link expired.
 
 - 2026-12-09: Tried a full-screen wave page transition and removed it the same day (human: it felt irritating). Page changes keep only the existing light entrance motion.
+
+### Maharashtra food coverage (2026-12-09, human request: "each and every restaurant, cafe and bar in Mumbai and Maharashtra")
+- New script `pnpm seed:maharashtra` (Overture Maps Places release 2026-11-18.0, open data; never Zomato/Swiggy/Google, rules 7-8). Clipped to Overture's Maharashtra state boundary; food places only (restaurants, cafes, bars/pubs, bakeries, sweet shops, street stalls), same filters as before (open, confidence >= 0.2, no generic names, deduped within 40 m).
+- Cities: places inside the Mumbai metro box (Greater Mumbai, Thane, Navi Mumbai, Mira-Bhayandar, Vasai-Virar, Kalyan-Dombivli; same box as seed:mumbai-bars) get city "Mumbai"; the rest get their district name (Overture county boundaries). Areas: one per district plus each Overture town that has places (119), named "<town>, <district>"; Mumbai's own areas unchanged.
+- Dry run: 59,431 food places (Mumbai metro 27,471, Pune 15,507, Nagpur 3,078, Nashik 2,051, all 36 districts). Local import: 42,093 new, 92 linked to existing places, 17,246 already there. Local places table 53 MB. No dataset has literally every place; small stalls and new openings still come from Add a place.

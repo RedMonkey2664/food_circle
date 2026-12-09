@@ -23,6 +23,7 @@
     "seed:overture": "tsx scripts/seed-overture.ts",
     "seed:mumbai-bars": "tsx scripts/seed-mumbai-bars.ts",
     "seed:india": "tsx scripts/seed-india.ts",
+    "seed:maharashtra": "tsx scripts/seed-maharashtra.ts",
     "seed:wikimedia": "tsx scripts/seed-wikimedia.ts"
   },
   "dependencies": {
