@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
+import { NAV_COUNT_KEY } from '@/components/nav/BackLink';
 import { notifyRouteSettled } from '@/lib/motion/circle-transition';
 
 /**
@@ -17,6 +18,13 @@ export function RouteSettled(): null {
   const search = useSearchParams().toString();
   useEffect(() => {
     notifyRouteSettled();
+    // In-app page views this tab: BackLink only goes "back" when there is a SKOOP page to return to.
+    try {
+      const n = Number(window.sessionStorage.getItem(NAV_COUNT_KEY) ?? '0');
+      window.sessionStorage.setItem(NAV_COUNT_KEY, String(n + 1));
+    } catch {
+      // Storage blocked (private mode): Back falls back to its plain link.
+    }
   }, [pathname, search]);
   return null;
 }

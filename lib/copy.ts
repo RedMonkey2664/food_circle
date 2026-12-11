@@ -37,6 +37,10 @@ export const copy = {
   onboarding: {
     title: 'Set up your profile',
     intro: 'Takes a minute. Only your username and name are required.',
+    moreOptions: 'More options (optional)',
+    moreSummary: (isPrivate: boolean, entries: string) =>
+      `${isPrivate ? 'Private' : 'Public'} account · Entries visible to: ${entries}`,
+    needUsername: 'Pick a username that is free to continue.',
     submit: "Let's eat",
     saving: 'Saving…',
     followTitle: 'Follow a few people',
@@ -300,6 +304,8 @@ export const copy = {
     discover: 'Discover',
     friends: 'Friends',
     log: 'Log a place',
+    logShort: 'Log',
+    back: 'Back',
     diary: 'Diary',
     me: 'Me',
   },

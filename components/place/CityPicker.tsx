@@ -4,7 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { cn } from '@/lib/cn';
 import { copy } from '@/lib/copy';
-import { CITIES, NEAR_COOKIE, cityCenter, formatNear, type Near } from '@/lib/domain/cities';
+import {
+  CITIES,
+  NEAR_COOKIE,
+  cityCenter,
+  cityForNear,
+  formatNear,
+  type Near,
+} from '@/lib/domain/cities';
 
 /** Fired so an open map can fly to the new spot (DiaryMap listens). */
 export const NEAR_EVENT = 'skoop:near';
@@ -22,7 +29,8 @@ function save(n: Near, zoom: number) {
 export function CityPicker({ initial, className }: { initial: Near | null; className?: string }) {
   const t = copy.city;
   const router = useRouter();
-  const [current, setCurrent] = useState<string>(initial?.slug ?? '');
+  // No choice yet means the app's default city (Mumbai): show it instead of "Choose a city".
+  const [current, setCurrent] = useState<string>(initial?.slug ?? cityForNear(null).slug);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -67,9 +75,6 @@ export function CityPicker({ initial, className }: { initial: Near | null; class
         onChange={(e) => (e.target.value === 'me' ? nearMe() : pickCity(e.target.value))}
         className="border-line bg-surface min-h-11 rounded-[var(--radius-button)] border px-3 text-sm font-semibold"
       >
-        <option value="" disabled>
-          {t.pick}
-        </option>
         {current === 'me' ? <option value="me">{t.nearYou}</option> : null}
         <optgroup label={t.metros}>
           {metros.map((c) => (

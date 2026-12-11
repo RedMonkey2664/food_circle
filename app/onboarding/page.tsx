@@ -6,18 +6,24 @@ import { safeNextPath } from '@/lib/domain/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { OnboardingForm, type AreaGroup } from './OnboardingForm';
 import { Brand } from '@/components/brand/Logo';
+import {
+  PLACEHOLDER_NAME,
+  nameFromEmail,
+  usernameCandidates,
+  usernameSeed,
+} from '@/lib/domain/username';
 
 export const metadata = { title: 'Set up your profile' };
 
-function suggestUsername(name: string): string {
-  const base = name
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '.')
-    .replace(/^\.+|\.+$/g, '')
-    .slice(0, 20);
-  return base.length >= 3 ? base : '';
+/** A username suggestion that is actually free (checked against the database). */
+async function freeUsername(seed: string): Promise<string> {
+  const supabase = await createClient();
+  const randoms = Array.from({ length: 5 }, () => 10 + Math.floor(Math.random() * 990));
+  for (const candidate of usernameCandidates(seed, randoms)) {
+    const { data } = await supabase.rpc('username_available', { p_username: candidate });
+    if (data) return candidate;
+  }
+  return '';
 }
 
 async function loadAreas(): Promise<AreaGroup[]> {
@@ -49,15 +55,23 @@ async function Onboarding({
   const nextPath = safeNextPath(typeof next === 'string' ? next : null);
   const user = await requireUser();
   if (user.onboarded) redirect(nextPath);
-  const areas = await loadAreas();
   const keepUsername = !user.username.startsWith('user_');
+  // Email sign-ups start as "New user": suggest from their email instead (a free handle).
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const email = typeof claims?.claims.email === 'string' ? claims.claims.email : null;
+  const [areas, username] = await Promise.all([
+    loadAreas(),
+    keepUsername ? user.username : freeUsername(usernameSeed(user.displayName, email)),
+  ]);
   return (
     <OnboardingForm
       next={nextPath}
       areas={areas}
       initial={{
-        username: keepUsername ? user.username : suggestUsername(user.displayName),
-        displayName: user.displayName === 'New user' ? '' : user.displayName,
+        username,
+        displayName:
+          user.displayName === PLACEHOLDER_NAME ? nameFromEmail(email) : user.displayName,
       }}
     />
   );

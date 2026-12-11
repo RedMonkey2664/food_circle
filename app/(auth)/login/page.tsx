@@ -307,7 +307,9 @@ export default function LoginPage(props: PageProps<'/login'>) {
       </div>
 
       <div className="relative z-[2] mx-auto flex min-h-dvh max-w-[480px] flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 md:max-w-[600px] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_400px] lg:content-center lg:items-center lg:gap-20 lg:px-10 lg:pt-6 lg:pb-32">
-        <div>
+        {/* Phones: the hero's pieces flow straight into the column so the sign-in card can come
+            right after the headline (the demo card moves below it). Laptop: two columns. */}
+        <div className="max-lg:contents">
           <div className="flex items-center gap-3">
             <Logo size={64} className="fc-fade [--delay:0s] lg:size-[84px]" />
             <p className="sk-scribble fc-fade flex items-end gap-1 text-lg [--delay:0.9s] lg:text-xl">
@@ -331,7 +333,7 @@ export default function LoginPage(props: PageProps<'/login'>) {
             {t.pitch}
           </p>
 
-          <div className="fc-note mt-14 lg:mt-12 lg:max-w-md">
+          <div className="fc-note mt-14 max-lg:order-last lg:mt-12 lg:max-w-md">
             <span aria-hidden className="fc-pin">
               <Art name="pin" w={50} />
             </span>
@@ -355,7 +357,7 @@ export default function LoginPage(props: PageProps<'/login'>) {
           </div>
         </div>
 
-        <div className="fc-ticket-wrap mt-20 lg:mt-0">
+        <div className="fc-ticket-wrap mt-8 lg:mt-0">
           <div
             aria-hidden
             className="sk-corner sk-poke top-[150px] -left-[150px] hidden w-[140px] lg:block"

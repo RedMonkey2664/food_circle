@@ -158,101 +158,125 @@ export function OnboardingForm({ areas, initial, next }: Props) {
         />
       </Field>
 
-      <Field label="Home area" hint="Optional. Helps friends and badges later." htmlFor={ids.area}>
-        <select id={ids.area} name="homeAreaId" defaultValue="" className={inputCls}>
-          <option value="">Skip for now</option>
-          {areas.map((g) => (
-            <optgroup key={g.label} label={g.label}>
-              {g.areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
+      {/* Optional settings, folded so the two required fields and the button fit one screen.
+          The summary always says who will see entries (privacy is visible before posting). */}
+      <details className="group border-line bg-surface rounded-[var(--radius-card)] border-2 px-4 py-1 open:pb-5">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block font-semibold">{copy.onboarding.moreOptions}</span>
+            <span className="text-muted block text-sm">
+              {copy.onboarding.moreSummary(isPrivate, VISIBILITY_LABEL[visibility])}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className="text-muted text-xl transition-transform duration-(--dur-quick) group-open:rotate-180"
+          >
+            ⌄
+          </span>
+        </summary>
+        <div className="mt-4 space-y-7">
+          <Field
+            label="Home area"
+            hint="Optional. Helps friends and badges later."
+            htmlFor={ids.area}
+          >
+            <select id={ids.area} name="homeAreaId" defaultValue="" className={inputCls}>
+              <option value="">Skip for now</option>
+              {areas.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </optgroup>
-          ))}
-        </select>
-      </Field>
+            </select>
+          </Field>
 
-      <fieldset className="space-y-2">
-        <legend className="font-semibold">What do you eat?</legend>
-        <p className="text-muted text-sm">
-          Pick any. Used for filters, never shown as a judgement.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {DIET_PREFS.filter((d) => d !== 'halal').map((d) => (
-            <label key={d} className="relative">
-              <input type="checkbox" name="dietPrefs" value={d} className="peer sr-only" />
-              <span className="border-line bg-surface peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center rounded-[var(--radius-pill)] border-2 px-4 font-medium peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2">
-                {DIET_LABEL[d]}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <fieldset className="space-y-2">
+            <legend className="font-semibold">What do you eat?</legend>
+            <p className="text-muted text-sm">
+              Pick any. Used for filters, never shown as a judgement.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {DIET_PREFS.filter((d) => d !== 'halal').map((d) => (
+                <label key={d} className="relative">
+                  <input type="checkbox" name="dietPrefs" value={d} className="peer sr-only" />
+                  <span className="border-line bg-surface peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center rounded-[var(--radius-pill)] border-2 px-4 font-medium peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2">
+                    {DIET_LABEL[d]}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="font-semibold">Account type</legend>
-        <input type="hidden" name="isPrivate" value={String(isPrivate)} />
-        <div className="grid gap-2">
-          {[
-            {
-              priv: false,
-              title: 'Public',
-              body: 'Anyone can follow you. Friends still see more.',
-            },
-            { priv: true, title: 'Private', body: 'You approve each follower.' },
-          ].map((o) => (
-            <label
-              key={o.title}
-              className={cn(
-                'bg-surface flex min-h-14 cursor-pointer items-start gap-3 rounded-[var(--radius-card)] border-2 p-3',
-                isPrivate === o.priv ? 'border-primary' : 'border-line',
-              )}
-            >
-              <input
-                type="radio"
-                name="accountType"
-                checked={isPrivate === o.priv}
-                onChange={() => changeAccountType(o.priv)}
-                className="accent-primary mt-1 size-5"
-              />
-              <span>
-                <span className="block font-semibold">{o.title}</span>
-                <span className="text-muted text-sm">{o.body}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <fieldset className="space-y-2">
+            <legend className="font-semibold">Account type</legend>
+            <input type="hidden" name="isPrivate" value={String(isPrivate)} />
+            <div className="grid gap-2">
+              {[
+                {
+                  priv: false,
+                  title: 'Public',
+                  body: 'Anyone can follow you. Friends still see more.',
+                },
+                { priv: true, title: 'Private', body: 'You approve each follower.' },
+              ].map((o) => (
+                <label
+                  key={o.title}
+                  className={cn(
+                    'bg-surface flex min-h-14 cursor-pointer items-start gap-3 rounded-[var(--radius-card)] border-2 p-3',
+                    isPrivate === o.priv ? 'border-primary' : 'border-line',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="accountType"
+                    checked={isPrivate === o.priv}
+                    onChange={() => changeAccountType(o.priv)}
+                    className="accent-primary mt-1 size-5"
+                  />
+                  <span>
+                    <span className="block font-semibold">{o.title}</span>
+                    <span className="text-muted text-sm">{o.body}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="font-semibold">Who sees your entries by default?</legend>
-        <p className="text-muted text-sm">You can change it on every entry.</p>
-        <div role="radiogroup" className="grid grid-cols-2 gap-2">
-          {visibilityOptions(isPrivate).map((v) => (
-            <label
-              key={v}
-              className={cn(
-                'bg-surface flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-button)] border-2 px-3 font-medium',
-                visibility === v ? 'border-primary text-primary' : 'border-line',
-              )}
-            >
-              <input
-                type="radio"
-                name="defaultVisibility"
-                value={v}
-                checked={visibility === v}
-                onChange={() => setVisibility(v)}
-                className="sr-only"
-              />
-              {VISIBILITY_LABEL[v]}
-            </label>
-          ))}
+          <fieldset className="space-y-2">
+            <legend className="font-semibold">Who sees your entries by default?</legend>
+            <p className="text-muted text-sm">You can change it on every entry.</p>
+            <div role="radiogroup" className="grid grid-cols-2 gap-2">
+              {visibilityOptions(isPrivate).map((v) => (
+                <label
+                  key={v}
+                  className={cn(
+                    'bg-surface flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-button)] border-2 px-3 font-medium',
+                    visibility === v ? 'border-primary text-primary' : 'border-line',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="defaultVisibility"
+                    value={v}
+                    checked={visibility === v}
+                    onChange={() => setVisibility(v)}
+                    className="sr-only"
+                  />
+                  {VISIBILITY_LABEL[v]}
+                </label>
+              ))}
+            </div>
+            <p className="text-sm" aria-live="polite">
+              {whoCanSee(visibility, isPrivate)}
+            </p>
+          </fieldset>
         </div>
-        <p className="text-sm" aria-live="polite">
-          {whoCanSee(visibility, isPrivate)}
-        </p>
-      </fieldset>
+      </details>
 
       {state && !state.ok ? (
         <p
@@ -276,6 +300,9 @@ export function OnboardingForm({ areas, initial, next }: Props) {
       >
         {pending ? copy.onboarding.saving : copy.onboarding.submit}
       </Button>
+      {availability === 'taken' || availability === 'invalid' ? (
+        <p className="text-muted -mt-4 text-center text-sm">{copy.onboarding.needUsername}</p>
+      ) : null}
     </form>
   );
 }

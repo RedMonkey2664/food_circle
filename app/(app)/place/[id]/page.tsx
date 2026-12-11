@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { DietBadges } from '@/components/place/DietBadges';
 import { CircleOpenLink } from '@/components/motion/CircleLink';
 import { RememberPlace } from '@/components/place/RecentPlaces';
+import { BackLink } from '@/components/nav/BackLink';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TierSummary } from '@/components/verdict/TierSummary';
@@ -133,7 +134,8 @@ async function PlaceContent({
       {/* PC: summary + action pinned left, verdicts right. iPad/phone: one column. */}
       <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10">
         <div className="lg:sticky lg:top-8">
-          <header className="pt-2">
+          <header className="pt-1">
+            <BackLink fallback="/explore" className="mb-1" />
             <h1 className="font-display text-2xl leading-tight font-semibold md:text-3xl">
               {place.name}
             </h1>
@@ -334,6 +336,8 @@ async function PlaceContent({
         </div>
       </div>
 
+      {/* Room under the last card so the sticky button below never covers it (phones). */}
+      <div aria-hidden className="h-16 md:hidden" />
       {/* Phones: sticky primary action above the bottom nav. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 md:hidden">
         <div className="mx-auto max-w-[480px] px-4">

@@ -14,8 +14,13 @@ export function PersonRow({
   children?: ReactNode;
 }) {
   return (
-    <li className="flex min-h-16 items-center gap-3 py-2">
-      <Link href={`/u/${person.username}`} className="flex min-w-0 flex-1 items-center gap-3">
+    // Wraps instead of truncating: on a narrow phone the buttons drop under the name, so the
+    // name stays readable ("Bilal Q..." was cut to "Bilal ..." next to two buttons).
+    <li className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-2">
+      <Link
+        href={`/u/${person.username}`}
+        className="flex min-w-[min(100%,11rem)] flex-1 items-center gap-3"
+      >
         <Avatar name={person.displayName} url={person.avatarUrl} />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{person.displayName}</span>
@@ -27,7 +32,11 @@ export function PersonRow({
           {meta ? <span className="text-primary block text-xs font-medium">{meta}</span> : null}
         </span>
       </Link>
-      {children ? <div className="flex shrink-0 items-start gap-2">{children}</div> : null}
+      {children ? (
+        <div className="ml-auto flex shrink-0 flex-wrap items-start justify-end gap-2">
+          {children}
+        </div>
+      ) : null}
     </li>
   );
 }
