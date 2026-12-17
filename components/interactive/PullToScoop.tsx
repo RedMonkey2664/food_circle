@@ -10,7 +10,7 @@ import { copy } from '@/lib/copy';
 const MAX = 160;
 const READY = 88; // let go past this to refresh
 const HOLD = 78; // where the page waits while the refresh runs
-const MIN_HOLD_MS = 450; // the pinch should read, even on a fast refresh
+const MIN_HOLD_MS = 900; // the scoop (light, pulse) should read, even on a fast refresh
 const GIVE_UP_MS = 8000;
 
 // The hand: public/login/hand-point.webp (424 x 393), finger pointing right in the file.
@@ -87,8 +87,14 @@ export function PullToScoop() {
   const folds = useRef<SVGGElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const shadow = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  /** The loop that runs while the page refreshes (pulse ring + breathing finger). */
+  const scooping = useRef<gsap.core.Timeline | null>(null);
 
-  const st = useRef({ p: 0, press: 0, lift: 0, fx: 0 });
+  // p: page offset, press/lift: fingertip, fx: fingertip x, tilt: extra paper tilt (springs).
+  const st = useRef({ p: 0, press: 0, lift: 0, fx: 0, tilt: 0 });
   const stage = useRef<Stage>('idle');
   const sawPending = useRef(false);
   const heldAt = useRef(0);
@@ -150,13 +156,34 @@ export function PullToScoop() {
       }
       const w = bandW;
       const fx = s.fx || w / 2;
+      // Depth ("4D"): how far in the pull is (0..1), and how far the finger leans sideways.
+      const depth = Math.min(1, shown / READY);
+      const lean = w ? Math.max(-1, Math.min(1, (fx - w / 2) / (w / 2))) : 0;
+      const tipY = shown - 3 + s.press - s.lift;
+      if (paper.current) {
+        // The sheet starts tipped away from you and flattens as it is pulled into view.
+        paper.current.style.transform = `perspective(700px) rotateX(${((1 - depth) * 18 + s.tilt).toFixed(2)}deg)`;
+      }
       if (h) {
-        const tipY = shown - 3 + s.press - s.lift;
-        h.style.transform = `translate(${(fx - tipOffset.x - HAND_W / 2).toFixed(1)}px, ${(
+        // The hand comes toward you as it reaches down, and turns a little with the finger.
+        const sc = 0.78 + 0.24 * depth + s.press * 0.008 - Math.min(s.lift, 120) * 0.0015;
+        h.style.transform = `translate(${(fx - tipOffset.x * sc - HAND_W / 2).toFixed(1)}px, ${(
           tipY -
-          tipOffset.y -
+          tipOffset.y * sc -
           HAND_H / 2
-        ).toFixed(1)}px) rotate(${TURN}deg)`;
+        ).toFixed(
+          1,
+        )}px) perspective(520px) rotateY(${(-lean * 16).toFixed(1)}deg) rotate(${TURN}deg) scale(${sc.toFixed(3)})`;
+      }
+      if (shadow.current) {
+        // Contact shadow under the fingertip: tighter and darker as the finger presses in.
+        const touch = Math.max(0, 1 - s.lift / 50) * depth;
+        const squash = 1 - Math.min(s.press, 8) * 0.05;
+        shadow.current.style.transform = `translate(${(fx - 40).toFixed(1)}px, ${(shown - 12).toFixed(1)}px) scale(${squash.toFixed(3)}, ${(squash * 0.9).toFixed(3)})`;
+        shadow.current.style.opacity = (touch * (0.35 + Math.min(s.press, 8) * 0.05)).toFixed(3);
+      }
+      if (ring.current) {
+        ring.current.style.translate = `${(fx - 30).toFixed(1)}px ${(tipY - 30).toFixed(1)}px`;
       }
       const strength = Math.min(1, Math.max(0, (shown - 22) / (READY - 22)));
       if (folds.current && svg.current) {
@@ -187,11 +214,30 @@ export function PullToScoop() {
       timers.current = [];
     };
 
+    const stopScooping = () => {
+      scooping.current?.kill();
+      scooping.current = null;
+      folds.current?.classList.remove('is-scooping');
+      if (ring.current) gsap.set(ring.current, { opacity: 0 });
+    };
+
+    /** One ripple out from the fingertip (the "dent" in the paper). */
+    const ripple = () => {
+      if (!ring.current || !motionOK()) return;
+      gsap.fromTo(
+        ring.current,
+        { '--rs': 0.25, opacity: 0.75 },
+        { '--rs': 2.4, opacity: 0, duration: 0.7, ease: 'power2.out' },
+      );
+    };
+
     const settle = () => {
       stage.current = 'idle';
+      stopScooping();
       gsap.killTweensOf(s);
       s.press = 0;
       s.lift = 0;
+      s.tilt = 0;
       s.p = 0;
       render();
     };
@@ -204,14 +250,18 @@ export function PullToScoop() {
         window.setTimeout(() => {
           stage.current = 'leaving';
           setAnnounce(t.pullDone);
+          stopScooping();
           if (!motionOK()) return settle();
           gsap.killTweensOf(s);
-          // Dig in, flick the page up (it overshoots a touch), and the hand leaves the top.
+          ripple();
+          // Dig in, flick the page up (it overshoots a touch), the paper springs back in 3D with
+          // a small wobble, and the hand leaves the top.
           gsap
             .timeline({ onUpdate: render, onComplete: settle })
-            .to(s, { press: 7, duration: DUR.tap, ease: EASE.out })
-            .to(s, { p: -12, press: 0, lift: 70, duration: DUR.quick, ease: EASE.stamp })
-            .to(s, { p: 0, lift: 150, duration: DUR.enter, ease: EASE.spring });
+            .to(s, { press: 8, duration: DUR.tap, ease: EASE.out })
+            .to(s, { p: -12, press: 0, lift: 70, tilt: -14, duration: DUR.quick, ease: EASE.stamp })
+            .to(s, { p: 0, lift: 150, duration: DUR.enter, ease: EASE.spring })
+            .to(s, { tilt: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)' }, '<');
         }, wait),
       );
     };
@@ -225,6 +275,24 @@ export function PullToScoop() {
       if (motionOK()) {
         gsap.killTweensOf(s);
         gsap.to(s, { p: HOLD, press: 0, duration: DUR.quick, ease: EASE.out, onUpdate: render });
+        // While it refreshes: light runs down the folds into the fingertip, the finger breathes
+        // in and out of the paper, and a ring pulses from the dent. Stops when the refresh ends.
+        folds.current?.classList.add('is-scooping');
+        const tl = gsap.timeline({ repeat: -1, delay: DUR.quick, onUpdate: render });
+        tl.to(s, { press: 5, duration: 0.45, ease: 'sine.inOut' }).to(s, {
+          press: 0,
+          duration: 0.45,
+          ease: 'sine.inOut',
+        });
+        if (ring.current) {
+          tl.fromTo(
+            ring.current,
+            { '--rs': 0.25, opacity: 0.6 },
+            { '--rs': 2.2, opacity: 0, duration: 0.9, ease: 'power2.out' },
+            0,
+          );
+        }
+        scooping.current = tl;
       } else {
         s.p = 0;
         render();
@@ -291,6 +359,7 @@ export function PullToScoop() {
         setLabel(ready ? t.pullRelease : tracking ? t.pullHint : t.pullHintWheel);
         if (ready) {
           navigator.vibrate?.(10);
+          ripple();
           if (motionOK()) {
             gsap.fromTo(
               s,
@@ -368,6 +437,7 @@ export function PullToScoop() {
       window.removeEventListener('touchend', onEnd);
       window.removeEventListener('touchcancel', onEnd);
       clearTimers();
+      scooping.current?.kill();
       gsap.killTweensOf(s);
       column.style.translate = '';
       root.style.overscrollBehaviorY = before;
@@ -383,23 +453,31 @@ export function PullToScoop() {
         className="sk-pull pointer-events-none fixed top-0 left-0 z-20 w-full overflow-hidden"
         style={{ height: 0, visibility: 'hidden' }}
       >
-        <svg ref={svg} className="absolute inset-0 size-full" preserveAspectRatio="none">
-          <g ref={folds} fill="none" strokeLinecap="round" style={{ opacity: 0 }}>
-            {Array.from({ length: 11 }, (_, i) => [
-              <path key={`s${i}`} stroke="rgb(60 25 5 / 0.16)" strokeWidth="2.4" />,
-              <path
-                key={`l${i}`}
-                stroke="rgb(255 255 255 / 0.75)"
-                strokeWidth="1.2"
-                transform="translate(1.4 0)"
-              />,
-            ])}
-          </g>
-        </svg>
-        <p
-          ref={label}
-          className="font-display text-muted absolute bottom-2.5 left-4 text-sm font-semibold italic"
-        />
+        {/* The paper itself, tilted in 3D by render(). */}
+        <div ref={paper} className="sk-pull-paper absolute inset-0 origin-top">
+          <svg ref={svg} className="absolute inset-0 size-full" preserveAspectRatio="none">
+            <g ref={folds} fill="none" strokeLinecap="round" style={{ opacity: 0 }}>
+              {Array.from({ length: 11 }, (_, i) => [
+                <path key={`s${i}`} stroke="rgb(60 25 5 / 0.16)" strokeWidth="2.4" />,
+                <path
+                  key={`l${i}`}
+                  data-light=""
+                  pathLength={1}
+                  stroke="rgb(255 255 255 / 0.75)"
+                  strokeWidth="1.2"
+                  transform="translate(1.4 0)"
+                  style={{ animationDelay: `${-(i % 4) * 0.22}s` }}
+                />,
+              ])}
+            </g>
+          </svg>
+          <p
+            ref={label}
+            className="font-display text-muted absolute bottom-2.5 left-4 text-sm font-semibold italic"
+          />
+        </div>
+        <div ref={shadow} className="sk-pull-shadow absolute top-0 left-0" style={{ opacity: 0 }} />
+        <div ref={ring} className="sk-pull-ring absolute top-0 left-0" style={{ opacity: 0 }} />
         {armed ? (
           <div
             ref={hand}

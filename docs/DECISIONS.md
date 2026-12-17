@@ -518,3 +518,7 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - Bottom nav: small word labels under the icons (Home, Explore, Log, Diary, Me). This softens the 2026-11-29 icons-only Instagram style; easy to revert if the human prefers icons only.
 - Explore: the city box shows the current city (Mumbai by default) instead of "Choose a city".
 - Place page: "‹ Back" link (goes back only to a SKOOP page, else Explore; RouteSettled counts in-app views per tab), and room under the content so the sticky "I ate here" button never covers the last card.
+
+### Pull-to-refresh depth ("4D") (2026-12-17, human: "make this a 4D animation so it feels good when refreshing")
+- PullToScoop gains depth and time: the paper tilts in 3D and flattens as you pull, the hand grows toward you and turns with the finger, a contact shadow tightens under the fingertip, a ring ripples out when you cross the refresh line, and while the page refreshes light runs down the folds into the fingertip, the finger breathes and a ring pulses. On release the paper springs back with an elastic wobble. Ring and light use the theme's primary colour so they show on light and dark themes.
+- The refreshing moment now lasts at least 0.9 s (was 0.45 s) so it reads on fast refreshes. Transforms and opacity only; everything is off under reduced motion. No new dependencies.

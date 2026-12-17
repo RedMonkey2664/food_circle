@@ -1160,3 +1160,55 @@ html[data-size='large'] {
     opacity: 0;
   }
 }
+
+/* PULL TO SCOOP, depth layer (2026-12-17, human: "make it a 4D animation"). Contact shadow
+   under the fingertip, the ripple ring from the dent, and light running down the folds into
+   the fingertip while the page refreshes. Transforms and opacity only. */
+.sk-pull-paper {
+  backface-visibility: hidden;
+}
+.sk-pull-shadow {
+  width: 80px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(30 10 0 / 0.55), transparent);
+  filter: blur(3px);
+  will-change: transform, opacity;
+}
+.sk-pull-ring {
+  --rs: 0.25;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  /* The theme's main colour, so it shows on light and dark themes alike. */
+  border: 2.5px solid var(--c-primary);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 0 16px color-mix(in srgb, var(--c-primary) 45%, transparent);
+  scale: var(--rs);
+  will-change: scale, opacity;
+}
+.sk-pull g.is-scooping path[data-light] {
+  stroke: var(--c-primary);
+  stroke-width: 2.2;
+  stroke-dasharray: 0.18 0.82;
+  animation: sk-scoop-flow 0.9s linear infinite;
+}
+@keyframes sk-scoop-flow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-pull g.is-scooping path[data-light] {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  .sk-pull-ring,
+  .sk-pull-shadow {
+    display: none;
+  }
+}
