@@ -48,8 +48,10 @@ function Stat({ value, label, href }: { value: number; label: string; href?: str
 
 async function ProfileContent({ params }: { params: PageProps<'/u/[username]'>['params'] }) {
   const { username } = await params;
-  const me = await requireOnboardedUser();
-  const profile = await profileByUsername(decodeURIComponent(username));
+  const [me, profile] = await Promise.all([
+    requireOnboardedUser(),
+    profileByUsername(decodeURIComponent(username)),
+  ]);
   if (!profile) notFound();
 
   const isSelf = profile.id === me.id;

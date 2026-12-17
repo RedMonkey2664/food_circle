@@ -3,7 +3,10 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Map as MlMap, Marker, Popup } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
-import { MAP_STYLE_URL, MUMBAI_CENTER } from '@/lib/config';
+import { preconnect } from 'react-dom';
+import { MAP_TILE_ORIGIN, MUMBAI_CENTER } from '@/lib/config';
+import { cn } from '@/lib/cn';
+import { loadMapLibrary, loadMapStyle } from './mapWarm';
 import { DUR_MS, motionOK } from '@/components/motion/tokens';
 import type { MapCard } from '@/lib/domain/mapCard';
 import { copy } from '@/lib/copy';
@@ -136,9 +139,17 @@ function pinElement(pin: MapPin): HTMLButtonElement {
   // Interactive element: PIN DROP (see .sk-pin in globals.css).
   el.classList.add('sk-pin');
   el.dataset.kind = pin.kind;
+  el.style.zIndex = baseZ(el);
   el.style.animationDelay = `${Math.round(Math.random() * 350)}ms`;
   return el;
 }
+
+/** Your own ✓/★ pins sit above "?" explore pins. */
+const baseZ = (el: HTMLElement) => (el.dataset.kind === 'explore' ? '' : '1');
+
+/** A pin is redrawn only when where it is or how it looks changes. */
+const pinKey = (p: MapPin) =>
+  `${p.kind}|${p.lat}|${p.lng}|${p.name}|${p.card?.verdict?.tone ?? ''}`;
 
 /** Grow the chosen pin and lift it above its neighbours. */
 function markSelected(pins: Map<string, { el: HTMLElement }>, selectedId: string | null) {
@@ -146,7 +157,7 @@ function markSelected(pins: Map<string, { el: HTMLElement }>, selectedId: string
     const on = id === selectedId;
     el.classList.toggle('is-selected', on);
     // The pin itself is the positioned marker; raise it above its neighbours.
-    el.style.zIndex = on ? '5' : '';
+    el.style.zIndex = on ? '5' : baseZ(el);
   }
 }
 
@@ -241,8 +252,9 @@ export function MapView({
   const onDragRef = useRef(onDragStart);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
-  const markers = useRef<Marker[]>([]);
+  const markers = useRef(new Map<string, { marker: Marker; key: string }>());
   const popup = useRef<Popup | null>(null);
+  const pinnedId = useRef<string | null>(null);
   const picker = useRef<Marker | null>(null);
   const fitted = useRef(false);
   const onPickRef = useRef(onPick);
@@ -254,6 +266,8 @@ export function MapView({
   const selectedRef = useRef(selectedId);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Open the connection to the tile server while the page is still rendering.
+  preconnect(MAP_TILE_ORIGIN, { crossOrigin: 'anonymous' });
 
   useEffect(() => {
     onPickRef.current = onPick;
@@ -282,15 +296,19 @@ export function MapView({
   // Create the map once.
   useEffect(() => {
     let cancelled = false;
-    void import('maplibre-gl')
-      .then(({ default: ml }) => {
+    const markerMap = markers.current;
+    const pinMap = pinEls.current;
+    void Promise.all([loadMapLibrary(), loadMapStyle()])
+      .then(([{ default: ml }, style]) => {
         if (cancelled || !box.current) return;
         const start = pick ?? focus ?? pins[0] ?? MUMBAI_CENTER;
         // A chosen city wins over fitting the diary's pins on first load.
         if (focus && !pick) fitted.current = true;
         const m = new ml.Map({
           container: box.current,
-          style: MAP_STYLE_URL,
+          style,
+          // Phones with 3x screens draw 9x the pixels; 2x looks the same and renders faster.
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           center: [start.lng, start.lat],
           zoom: pick ? 16 : focus ? focus.zoom : pins.length ? 12 : 11,
           attributionControl: { compact: true },
@@ -328,67 +346,91 @@ export function MapView({
       cancelled = true;
       map.current?.remove();
       map.current = null;
+      // Markers and the card belonged to that map; a new map starts clean.
+      markerMap.clear();
+      pinMap.clear();
+      popup.current = null;
+      pinnedId.current = null;
+      picker.current = null;
+      meMarker.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- create once; pins/pick sync below
   }, []);
 
-  // Sync the pins.
+  // Sync the pins. Pins already on the map stay put (no re-drop while panning); only new
+  // ones drop in and gone ones are removed.
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
     let cancelled = false;
-    void import('maplibre-gl').then(({ default: ml }) => {
+    void loadMapLibrary().then(({ default: ml }) => {
       if (cancelled) return;
-      for (const mk of markers.current) mk.remove();
-      popup.current?.remove();
       // One shared card. Hover/focus shows it; click/tap pins it until the map is tapped.
-      const card: Popup = new ml.Popup({
-        closeButton: false,
-        closeOnClick: true,
-        focusAfterOpen: false, // hovering must not steal keyboard focus
-        offset: 20,
-        maxWidth: '280px',
-        className: 'fc-map-popup',
-      });
-      popup.current = card;
-      let pinnedId: string | null = null;
-      const show = (p: MapPin) =>
+      if (!popup.current) {
+        const card: Popup = new ml.Popup({
+          closeButton: false,
+          closeOnClick: true,
+          focusAfterOpen: false, // hovering must not steal keyboard focus
+          offset: 20,
+          maxWidth: '280px',
+          className: 'fc-map-popup',
+        });
+        card.on('close', () => {
+          pinnedId.current = null;
+        });
+        popup.current = card;
+      }
+      const card = popup.current;
+      const show = (id: string) => {
+        const p = pinEls.current.get(id)?.pin;
+        if (!p) return;
         card
           .setLngLat([p.lng, p.lat])
           .setDOMContent(cardElement(p, onSaveRef.current, () => card.remove()))
           .addTo(m);
-      card.on('close', () => {
-        pinnedId = null;
-      });
-      // Explore pins first, so your own ✓/★ pins sit on top of them.
-      const ordered = [...pins].sort(
-        (a, b) => Number(b.kind === 'explore') - Number(a.kind === 'explore'),
-      );
-      pinEls.current.clear();
-      markers.current = ordered.map((p) => {
+      };
+
+      const next = new Map(pins.map((p) => [p.id, p]));
+      for (const [id, mk] of markers.current) {
+        const p = next.get(id);
+        if (p && pinKey(p) === mk.key) continue;
+        mk.marker.remove();
+        markers.current.delete(id);
+        pinEls.current.delete(id);
+        if (pinnedId.current === id) card.remove();
+      }
+      for (const p of pins) {
+        const had = pinEls.current.get(p.id);
+        if (had) {
+          had.pin = p; // same spot and look; newest details for the card
+          continue;
+        }
         const el = pinElement(p);
         pinEls.current.set(p.id, { el, pin: p });
+        const id = p.id;
         if (onSelectRef.current) {
           el.addEventListener('click', (e) => {
             e.stopPropagation();
-            onSelectRef.current?.(p);
+            const latest = pinEls.current.get(id)?.pin;
+            if (latest) onSelectRef.current?.(latest);
           });
-          return new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
+        } else {
+          el.addEventListener('mouseenter', () => {
+            if (!pinnedId.current) show(id);
+          });
+          el.addEventListener('mouseleave', () => {
+            if (!pinnedId.current) card.remove();
+          });
+          el.addEventListener('focus', () => show(id));
+          el.addEventListener('click', (e) => {
+            e.stopPropagation(); // don't let the map's click close it straight away
+            show(id);
+            pinnedId.current = id;
+          });
         }
-        el.addEventListener('mouseenter', () => {
-          if (!pinnedId) show(p);
-        });
-        el.addEventListener('mouseleave', () => {
-          if (!pinnedId) card.remove();
-        });
-        el.addEventListener('focus', () => show(p));
-        el.addEventListener('click', (e) => {
-          e.stopPropagation(); // don't let the map's click close it straight away
-          show(p);
-          pinnedId = p.id;
-        });
-        return new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
-      });
+        const marker = new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
+        markers.current.set(id, { marker, key: pinKey(p) });
+      }
       // Fit to your own pins once; never jump around while exploring.
       const own = pins.filter((p) => p.kind !== 'explore');
       // Pins were redrawn: keep the chosen one highlighted.
@@ -435,7 +477,7 @@ export function MapView({
     const m = map.current;
     if (!m || !ready || !fit || fit.points.length === 0) return;
     let cancelled = false;
-    void import('maplibre-gl').then(({ default: ml }) => {
+    void loadMapLibrary().then(({ default: ml }) => {
       if (cancelled) return;
       if (fit.points.length === 1) {
         const [only] = fit.points;
@@ -535,7 +577,7 @@ export function MapView({
         paint: { 'fill-color': '#1a73e8', 'fill-opacity': 0.12 },
       });
     }
-    void import('maplibre-gl').then(({ default: ml }) => {
+    void loadMapLibrary().then(({ default: ml }) => {
       if (cancelled) return;
       if (!meMarker.current) {
         meMarker.current = new ml.Marker({ element: meElement(copy.live.you) })
@@ -564,7 +606,7 @@ export function MapView({
     const m = map.current;
     if (!m || !ready) return;
     let cancelled = false;
-    void import('maplibre-gl').then(({ default: ml }) => {
+    void loadMapLibrary().then(({ default: ml }) => {
       if (cancelled) return;
       if (!pick) {
         picker.current?.remove();
@@ -596,12 +638,23 @@ export function MapView({
 
   return (
     <div className={className}>
-      <div
-        ref={box}
-        role="region"
-        aria-label={ariaLabel}
-        className="bg-line/40 relative size-full overflow-hidden rounded-[var(--radius-card)]"
-      />
+      <div className="relative size-full">
+        <div
+          ref={box}
+          role="region"
+          aria-label={ariaLabel}
+          aria-busy={!ready && !failed}
+          className="bg-line/40 relative size-full overflow-hidden rounded-[var(--radius-card)]"
+        />
+        {/* Until the style is in: a soft street-grid placeholder, then the map fades in over it. */}
+        <div
+          aria-hidden
+          className={cn(
+            'sk-map-wait pointer-events-none absolute inset-0 rounded-[var(--radius-card)] transition-opacity duration-(--dur-enter)',
+            ready || failed ? 'opacity-0' : 'opacity-100',
+          )}
+        />
+      </div>
       {failed ? (
         <p role="alert" className="text-skip mt-2 text-sm">
           The map could not load. Check your connection.

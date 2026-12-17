@@ -28,7 +28,8 @@ export function PageMotion({ children }: { children: ReactNode }) {
         root.dataset.motion = 'on';
         // The log takeover has its own circle reveal; everything else eases in.
         if (!window.location.pathname.startsWith('/log')) {
-          gsap.from(root, { autoAlpha: 0, y: 14, duration: DUR.enter, clearProps: 'all' });
+          // Short on purpose: moving between tabs should feel instant (0.45 s felt sluggish).
+          gsap.from(root, { autoAlpha: 0, y: 8, duration: DUR.quick, clearProps: 'all' });
         }
 
         const watched = new WeakSet<Element>();

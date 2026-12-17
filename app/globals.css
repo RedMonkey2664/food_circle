@@ -1212,3 +1212,28 @@ html[data-size='large'] {
     display: none;
   }
 }
+
+/* Map placeholder: a faint street grid with a light sweep while the map style loads. */
+.sk-map-wait {
+  background:
+    linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%) 0 0 /
+      200% 100%,
+    repeating-linear-gradient(0deg, transparent 0 46px, rgb(0 0 0 / 0.045) 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 62px, rgb(0 0 0 / 0.045) 62px 64px),
+    var(--c-surface);
+  animation: sk-map-sweep 1.4s linear infinite;
+}
+@keyframes sk-map-sweep {
+  to {
+    background-position:
+      -200% 0,
+      0 0,
+      0 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-map-wait {
+    animation: none;
+  }
+}

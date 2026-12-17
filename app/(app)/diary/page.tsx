@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { DiaryMap } from '@/components/map/DiaryMap';
+import { MapWarmup } from '@/components/map/MapWarmup';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { VerdictCard } from '@/components/verdict/VerdictCard';
@@ -76,15 +77,12 @@ async function DiaryContent({
   const t = copy.diary;
 
   if (view === 'map') {
+    const [pins, near, progress] = await Promise.all([myMapPins(), readNear(), myProgress()]);
     return (
       <>
         <Tabs active={view} />
         <div className="mt-4">
-          <DiaryMap
-            pins={await myMapPins()}
-            near={await readNear()}
-            level={(await myProgress()).level}
-          />
+          <DiaryMap pins={pins} near={near} level={progress.level} />
         </div>
       </>
     );
@@ -143,8 +141,10 @@ async function DiaryContent({
   }
 
   const cursor = typeof sp.cursor === 'string' ? sp.cursor : undefined;
-  const page = await myTimeline(me.id, cursor);
-  const progress = !cursor ? await myProgress() : null;
+  const [page, progress] = await Promise.all([
+    myTimeline(me.id, cursor),
+    !cursor ? myProgress() : Promise.resolve(null),
+  ]);
   return (
     <>
       <Tabs active={view} />
@@ -205,6 +205,8 @@ async function DiaryContent({
 export default function DiaryPage(props: PageProps<'/diary'>) {
   return (
     <main className="pt-2">
+      {/* The map is one tap away: fetch its library and style while the page is idle. */}
+      <MapWarmup />
       <PageTitle sticker="camera-hand" tilt={8}>
         {copy.diary.title}
       </PageTitle>

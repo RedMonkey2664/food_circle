@@ -21,5 +21,8 @@ export const FLAGS = {
 export const MAP_STYLE_URL =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
 
+/** Where the style, tiles, fonts and icons come from (warmed up with a preconnect). */
+export const MAP_TILE_ORIGIN = new URL(MAP_STYLE_URL).origin;
+
 /** Greater Mumbai centre, for maps with nothing else to show. */
 export const MUMBAI_CENTER = { lat: 19.076, lng: 72.8777 } as const;

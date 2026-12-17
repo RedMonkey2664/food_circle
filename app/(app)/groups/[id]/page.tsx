@@ -26,15 +26,19 @@ async function GroupContent({
   params: PageProps<'/groups/[id]'>['params'];
   searchParams: PageProps<'/groups/[id]'>['searchParams'];
 }) {
-  const { id } = await params;
-  const sp = await searchParams;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!UUID_RE.test(id)) notFound();
-  const me = await requireOnboardedUser();
-  const group = (await myGroups()).find((g) => g.id === id);
-  if (!group) notFound();
-
   const cursor = typeof sp.cursor === 'string' ? sp.cursor : undefined;
-  const [members, feed] = await Promise.all([groupMembers(id), homeFeed(`group:${id}`, cursor)]);
+  // One round of calls. RLS keeps members and the feed empty for groups you're not in, and
+  // the membership check below 404s those anyway.
+  const [me, groups, members, feed] = await Promise.all([
+    requireOnboardedUser(),
+    myGroups(),
+    groupMembers(id),
+    homeFeed(`group:${id}`, cursor),
+  ]);
+  const group = groups.find((g) => g.id === id);
+  if (!group) notFound();
   const t = copy.groups;
   const memberIds = new Set(members.map((m) => m.id));
 

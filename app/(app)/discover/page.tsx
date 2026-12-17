@@ -67,8 +67,11 @@ async function DiscoverContent({
   const t = copy.discover;
 
   // Lazy taste-match refresh (P2-03): cheap for one person, keeps "Taste twins" current.
-  await refreshMyTasteMatches();
-  const [graph, home] = await Promise.all([myGraph(), myHomeArea(me.id)]);
+  const [, graph, home] = await Promise.all([
+    refreshMyTasteMatches(),
+    myGraph(),
+    myHomeArea(me.id),
+  ]);
 
   if (query.length >= 2) {
     const results = await discoverPeople('search', query, 20);

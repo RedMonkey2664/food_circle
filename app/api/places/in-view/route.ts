@@ -37,10 +37,10 @@ export async function GET(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ places: [] }, { status: 400 });
   const q = parsed.data;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  // getClaims checks the signed session locally (no round trip to Auth); RLS still applies.
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const { data } = await supabase.rpc('get_places_in_view', {
     p_min_lat: q.minLat,
     p_min_lng: q.minLng,

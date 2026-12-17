@@ -522,3 +522,13 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 ### Pull-to-refresh depth ("4D") (2026-12-17, human: "make this a 4D animation so it feels good when refreshing")
 - PullToScoop gains depth and time: the paper tilts in 3D and flattens as you pull, the hand grows toward you and turns with the finger, a contact shadow tightens under the fingertip, a ring ripples out when you cross the refresh line, and while the page refreshes light runs down the folds into the fingertip, the finger breathes and a ring pulses. On release the paper springs back with an elastic wobble. Ring and light use the theme's primary colour so they show on light and dark themes.
 - The refreshing moment now lasts at least 0.9 s (was 0.45 s) so it reads on fast refreshes. Transforms and opacity only; everything is off under reduced motion. No new dependencies.
+
+### Faster map and snappier navigation (2026-12-17, human: "the map is taking a longer time to load … make everything load faster and feel much smoother")
+- Map start-up was a chain: library download, then style, then tile index, then tiles. components/map/mapWarm.ts now fetches the style and the tile index while the library downloads and writes the tile index into the style (same data MapLibre would fetch; still read live each page load, since OpenFreeMap's tile URLs are versioned). Falls back to the plain style URL on any error.
+- The Diary page warms the map (library + style) when the browser is idle, so the Map tab opens almost at once. Skipped under Data Saver; other pages still never download the map (CLAUDE.md rule 6). Preconnect to the tile server; pixel ratio capped at 2 (3x phones drew 9x the pixels for no visible gain).
+- Measured on a production build, phone size, throttled 4G, cache off: time until the first map tiles are requested went from 0.73 s to 0.36 s after tapping Map, and from about 1.7 s to about 1.15 s when opening the map directly (3 runs each).
+- Pins are updated by diffing instead of being redrawn: panning in Explore no longer re-drops every pin; your own pins stay above "?" pins via z-index instead of DOM order.
+- A street-grid placeholder with a light sweep shows until the map style is ready, then the map fades in.
+- Route handlers for search-as-you-type and map panning use getClaims (local JWT check, ES256 keys) instead of getUser (a round trip to Auth on every keystroke and pan). RLS is unchanged.
+- Server waterfalls removed: place page (place + details in one round), group page, profile, Discover, diary timeline and map views now run independent queries together.
+- Page entrance after navigation is 0.2 s (was 0.45 s), so moving between tabs feels instant; the headline/card motions are unchanged.

@@ -93,21 +93,22 @@ async function PlaceContent({
     : 'friends_following';
   await requireOnboardedUser();
 
-  const place = await getPlace(id);
+  // Everything is asked for at once (one round of database calls, not two). A merged place
+  // redirects, and what was fetched for the old id is simply dropped.
+  const [place, summary, verdicts, friendsExist, topDishes, wantIds, extras, photos, likes] =
+    await Promise.all([
+      getPlace(id),
+      getPlaceSummary(id),
+      getPlaceVerdicts(id, filter),
+      hasFriends(),
+      placeTopDishes(id),
+      myWantToGoIds(),
+      getPlaceExtras(id),
+      getPlaceGallery(id),
+      placeLikes([id]),
+    ]);
   if (!place) notFound();
   if (place.mergedFrom) redirect(`/place/${place.id}`);
-
-  const [summary, verdicts, friendsExist, topDishes, wantIds, extras, photos, likes] =
-    await Promise.all([
-      getPlaceSummary(place.id),
-      getPlaceVerdicts(place.id, filter),
-      hasFriends(),
-      placeTopDishes(place.id),
-      myWantToGoIds(),
-      getPlaceExtras(place.id),
-      getPlaceGallery(place.id),
-      placeLikes([place.id]),
-    ]);
 
   const mine = verdicts.find((v) => v.tierNumber === 0);
   const byTier = (n: number) => verdicts.filter((v) => v.tierNumber === n);
