@@ -539,3 +539,12 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - "Been here" postmark: a round worn-ink stamp (BEEN HERE · SKOOP around the edge, your last verdict and visit count inside) beside the place name when you have been there. Pure SVG + CSS, no images; screen readers hear "You have been here N times".
 - Stickers that fit the place: lib/domain/foodSticker.ts picks the stand-in sticker from the name, cuisines and kind of place (cafes get coffee/toast/croissant, bakeries croissant/cheesecake, street stalls fries/burger/toast, restaurants never a drink or dessert), then a stable hash within that set. Used by Explore cards, feed posters, tiles and empty states.
 - No new dependencies; all motion off under reduced motion.
+
+## 2026-12-24 Place photos: Mapillary street view + "add the first photo"
+
+- Most places had no photo (only famous ones have Wikimedia pictures). The human asked for a free, instant fix; Google/Zomato/Swiggy are out (paid or not allowed, rules 7 and 8).
+- Places with no member or Wikimedia photos now show one street-level photo from Mapillary (free API, CC BY-SA 4.0), always labelled "Street view", credited to the photographer with a link back, and noted as "may not show the place itself". Chosen by lib/domain/streetView.ts (tested): within 60 m, camera facing the place, flat over panorama, recent over old.
+- Nothing from Mapillary is stored (its image links are signed and expire); the server asks again at most every 6 h via the fetch cache, with a 2.5 s timeout, streamed in its own Suspense so the page never waits on it. Off when MAPILLARY_TOKEN is unset. Server-only token.
+- Assumption to verify (rule 8): Mapillary's API terms allow showing images in a free app with attribution. The human was asked to confirm this when creating the token.
+- Places with no photos also get a "No photos yet / Add the first photo" card linking to the log flow, so real member photos replace the street view over time.
+- Rejected: stock food photos by cuisine (would present a stranger's plate as the place), the restaurant's own website preview image (copyright grey area), nearby Wikimedia geotagged photos (tested near Kyani & Co: only streets and statues).

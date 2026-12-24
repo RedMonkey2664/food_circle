@@ -135,6 +135,14 @@ export const copy = {
     photoBy: (author: string | null, licence: string | null) =>
       `Photo: ${author ?? 'Wikimedia Commons'}${licence ? ` · ${licence}` : ''}`,
     fromWikipedia: 'From Wikipedia · CC BY-SA 4.0 ›',
+    streetLabel: 'Street view',
+    streetAlt: (name: string) => `Street-level photo taken near ${name}`,
+    streetBy: (author: string | null) =>
+      `Photo: ${author ?? 'a Mapillary contributor'} · CC BY-SA 4.0 · Mapillary`,
+    streetNote: 'From the street nearby. It may not show the place itself.',
+    firstPhotoTitle: 'No photos yet',
+    firstPhotoBody: (name: string) => `Eaten at ${name}? Add the first photo when you log it.`,
+    firstPhotoCta: 'Add the first photo',
   },
   home: {
     title: 'Home',

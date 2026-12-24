@@ -30,6 +30,8 @@ import { handoffUrl } from '@/lib/handoff';
 import { placeTopDishes } from '@/lib/data/details';
 import { getPlaceExtras, getPlaceGallery } from '@/lib/data/placeMedia';
 import { PlaceAbout } from '@/components/place/PlaceAbout';
+import { PlaceStreetPhoto } from '@/components/place/PlaceStreetPhoto';
+import { FirstPhotoNudge } from '@/components/place/FirstPhotoNudge';
 import { myWantToGoIds } from '@/lib/data/diary';
 import { PlaceFixes } from '@/components/place/PlaceFixes';
 import { WantToGoButton } from '@/components/place/WantToGoButton';
@@ -181,6 +183,14 @@ async function PlaceContent({
             />
           </header>
 
+          {photos.length === 0 ? (
+            <>
+              <Suspense fallback={null}>
+                <PlaceStreetPhoto at={{ lat: place.lat, lng: place.lng }} name={place.name} />
+              </Suspense>
+              <FirstPhotoNudge placeId={place.id} name={place.name} />
+            </>
+          ) : null}
           <PlaceAbout place={place} extras={extras} photos={photos} />
           <a
             href={googleMapsUrl({ name: place.name, areaName: place.areaName, city: extras.city })}

@@ -17,6 +17,8 @@ export type PlaceDetail = {
   /** Set when the requested id was merged into this place (redirect). */
   mergedFrom: boolean;
   brandName: string | null;
+  lat: number;
+  lng: number;
 };
 
 export async function getPlace(id: string): Promise<PlaceDetail | null> {
@@ -34,6 +36,8 @@ export async function getPlace(id: string): Promise<PlaceDetail | null> {
     status: p.status,
     mergedFrom: p.merged_into !== null,
     brandName: p.brand_name,
+    lat: p.lat,
+    lng: p.lng,
   };
 }
 
