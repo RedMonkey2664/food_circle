@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as summary from './summary';
-import { breakdownText, summaryFromRows, wentText } from './summary';
+import { breakdownText, summaryFromRows, tallyMarks, wentText } from './summary';
 
 const rows = [
   { tier: 0, went: 1, go_count: 1, skip_count: 0, only_for_count: 0 },
@@ -28,5 +28,19 @@ describe('copy', () => {
     expect(breakdownText({ went: 3, go: 2, skip: 1, onlyFor: 0 })).toBe('2 Go, 1 Skip');
     expect(breakdownText({ went: 4, go: 2, skip: 1, onlyFor: 1 })).toBe('2 Go, 1 Only for, 1 Skip');
     expect(breakdownText({ went: 1, go: 0, skip: 1, onlyFor: 0 })).toBe('1 Skip');
+  });
+});
+
+describe('tallyMarks', () => {
+  it('lists Go, then Only for, then Skip', () => {
+    expect(tallyMarks({ went: 4, go: 2, skip: 1, onlyFor: 1 })).toEqual({
+      marks: ['go', 'go', 'only_for', 'skip'],
+      more: 0,
+    });
+  });
+  it('caps the marks and counts the rest', () => {
+    const t = tallyMarks({ went: 12, go: 10, skip: 2, onlyFor: 0 }, 8);
+    expect(t.marks).toHaveLength(8);
+    expect(t.more).toBe(4);
   });
 });

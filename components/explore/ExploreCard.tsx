@@ -53,12 +53,14 @@ export function TierPills({ p }: { p: RecommendedPlace }) {
 function Cover({
   name,
   type,
+  cuisineTags,
   src,
   priority,
   shape,
 }: {
   name: string;
   type: PlaceType;
+  cuisineTags: readonly string[];
   src: string | null;
   priority?: boolean;
   shape: string;
@@ -90,7 +92,7 @@ function Cover({
       }}
     >
       <Sticker
-        name={foodFor(name)}
+        name={foodFor({ name, type, cuisineTags })}
         size={92}
         tilt={name.length % 2 ? 8 : -8}
         className="w-[64px]! sm:w-[92px]!"
@@ -136,6 +138,7 @@ export function ExploreCard({
           <Cover
             name={place.name}
             type={place.type}
+            cuisineTags={place.cuisineTags}
             src={place.thumbUrl}
             priority={priority}
             shape={SHAPES[shapeOf(place.id)] ?? ''}

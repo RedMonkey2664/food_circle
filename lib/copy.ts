@@ -844,6 +844,8 @@ export const copy = {
     filterLabel: 'Whose verdicts to show',
     filters: { friends: 'Friends', friends_following: 'Friends + Following', everyone: 'Everyone' },
     yourLast: 'Your last verdict:',
+    postmarkRing: 'BEEN HERE · SKOOP · BEEN HERE · SKOOP · ',
+    postmarkLabel: (n: number) => (n === 1 ? 'You have been here once' : `You have been here ${n} times`),
     showMore: (n: number) => `Show ${n} more from everyone`,
     showLess: 'Hide everyone',
     ateHere: 'I ate here',

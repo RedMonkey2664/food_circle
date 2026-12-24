@@ -8,6 +8,7 @@ import { BackLink } from '@/components/nav/BackLink';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TierSummary } from '@/components/verdict/TierSummary';
+import { Postmark } from '@/components/brand/Postmark';
 import { VerdictCard } from '@/components/verdict/VerdictCard';
 import { VerdictLabel } from '@/components/verdict/VerdictLabel';
 import { requireOnboardedUser } from '@/lib/auth';
@@ -135,9 +136,21 @@ async function PlaceContent({
       {/* PC: summary + action pinned left, verdicts right. iPad/phone: one column. */}
       <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10">
         <div className="lg:sticky lg:top-8">
-          <header className="pt-1">
+          <header className="relative pt-1">
             <BackLink fallback="/explore" className="mb-1" />
-            <h1 className="font-display text-2xl leading-tight font-semibold md:text-3xl">
+            {summary.you && summary.you.went > 0 ? (
+              <Postmark
+                visits={summary.you.went}
+                verdict={mine?.verdict ?? null}
+                className="absolute top-0 right-0"
+              />
+            ) : null}
+            <h1
+              className={cn(
+                'font-display text-2xl leading-tight font-semibold text-balance md:text-3xl',
+                summary.you && summary.you.went > 0 && 'pr-24',
+              )}
+            >
               {place.name}
             </h1>
             <p className="text-muted mt-1">

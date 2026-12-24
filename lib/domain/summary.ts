@@ -40,3 +40,16 @@ export function breakdownText(c: TierCounts): string {
   if (c.skip > 0) parts.push(`${c.skip} Skip`);
   return parts.join(', ');
 }
+
+/** One ink mark per verdict in a single tier (never across tiers), Go first, then Only for, then Skip. */
+export type TallyMark = 'go' | 'only_for' | 'skip';
+
+/** Up to `max` marks for one tier, plus how many more there are ("+3"). */
+export function tallyMarks(c: TierCounts, max = 8): { marks: TallyMark[]; more: number } {
+  const all: TallyMark[] = [
+    ...Array<TallyMark>(Math.max(0, c.go)).fill('go'),
+    ...Array<TallyMark>(Math.max(0, c.onlyFor)).fill('only_for'),
+    ...Array<TallyMark>(Math.max(0, c.skip)).fill('skip'),
+  ];
+  return { marks: all.slice(0, max), more: Math.max(0, all.length - max) };
+}

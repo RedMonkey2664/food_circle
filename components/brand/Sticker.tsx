@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import { TapSticker } from '@/components/interactive/TapSticker';
 import { cn } from '@/lib/cn';
+import { foodStickerFor } from '@/lib/domain/foodSticker';
+import type { PlaceType } from '@/lib/domain/place';
 
 /** Mood-board stickers (public/stickers, white die-cut edge baked in). Sizes are the files'. */
 const STICKERS = {
@@ -25,23 +27,14 @@ const STICKERS = {
 } as const;
 export type StickerName = keyof typeof STICKERS;
 
-const FOOD: StickerName[] = [
-  'croissant',
-  'pizza',
-  'fries',
-  'burger',
-  'cheesecake',
-  'toast',
-  'dessert',
-  'pancakes',
-  'iced-coffee',
-];
-
-/** A stable food sticker for a piece of text (same text, same sticker, on server and client). */
-export function foodFor(text: string): StickerName {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return FOOD[h % FOOD.length] ?? 'croissant';
+/**
+ * A stable food sticker for a place (same place, same sticker, on server and client), chosen to
+ * fit it: lib/domain/foodSticker.ts. A bare string is treated as a place name.
+ */
+export function foodFor(
+  place: string | { name: string; type?: PlaceType | null; cuisineTags?: readonly string[] | null },
+): StickerName {
+  return foodStickerFor(typeof place === 'string' ? { name: place } : place);
 }
 
 // Halftone dot colours (SKOOP palette), picked per sticker so pages differ.
