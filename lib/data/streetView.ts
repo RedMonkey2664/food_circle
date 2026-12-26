@@ -42,7 +42,7 @@ export async function getStreetPhoto(place: LatLng): Promise<StreetPhoto | null>
   try {
     const res = await fetch(url, {
       next: { revalidate: 6 * 3600 },
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
     const body = Response.safeParse(await res.json());
