@@ -964,6 +964,13 @@ export const copy = {
     entry: 'Import from Google Maps',
     entryHint: 'Bring the reviews you wrote on Google in one go.',
   },
+  booking: {
+    title: 'Book a table',
+    body: 'See dine-in offers and book on:',
+    apps: { swiggy: 'Swiggy Dineout', district: 'Zomato District' },
+    getApp: 'Get the app',
+    getAppLabel: (app: string) => `Get the ${app} app`,
+  },
   googleMaps: {
     open: 'See on Google Maps',
     hint: 'Opens Google Maps to compare',

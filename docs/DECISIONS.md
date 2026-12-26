@@ -555,3 +555,9 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - "Show QR code" on the invite card (friends and groups). Art is a bundled sticker or the person's own photo, drawn on the device and never uploaded. Lazy-loaded.
 - New dependencies: qrcode-generator (MIT, small, no dependencies) to compute the code; jsqr (dev only) so tests can prove the pictures still scan.
 - No third-party skill installed: the registry's QR skills all had under 30 installs.
+
+## 2026-12-26 "Book a table" links to Swiggy Dineout and Zomato District
+
+- The human first asked for live offers from both side by side. Scraping stays out (rule 7). Swiggy's official Dineout connection needs every person to sign in with Swiggy and approval for the live site; District's is "for personal use". The human chose plain links instead.
+- Desktop opens the website. Android opens the app, or its Play Store page when missing. iPhone opens the app, else the website: Apple gives web pages no dependable way to detect a missing app, so a "Get the app" link sits under each button.
+- Shown on restaurants, cafes, bars and bakeries. Checked in a desktop browser; not yet on real phones.

@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 export type PlaceExtras = {
   category: string | null;
   city: string | null;
+  /** Where the place came from: osm, overture, google or user. */
+  source: string | null;
   info: {
     shortDescription: string | null;
     wikiTitle: string | null;
@@ -25,7 +27,7 @@ export type GalleryPhoto = {
 export async function getPlaceExtras(placeId: string): Promise<PlaceExtras> {
   const supabase = await createClient();
   const [{ data: p }, { data: info }] = await Promise.all([
-    supabase.from('places').select('category, city').eq('id', placeId).maybeSingle(),
+    supabase.from('places').select('category, city, source').eq('id', placeId).maybeSingle(),
     supabase
       .from('place_info')
       .select('short_description, wiki_title, wiki_url, wiki_extract')
@@ -35,6 +37,7 @@ export async function getPlaceExtras(placeId: string): Promise<PlaceExtras> {
   return {
     category: p?.category ?? null,
     city: p?.city ?? null,
+    source: p?.source ?? null,
     info: info
       ? {
           shortDescription: info.short_description,

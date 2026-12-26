@@ -238,6 +238,10 @@ export const HANDOFF = {
 // q = `${place.name} ${area.name}`
 ```
 
+### Book a table (2026-12-26, `lib/domain/bookTable.ts`)
+
+Two plain links on sit-down places: Swiggy Dineout (front page; it has no search link) and District, Zomato's dining-out app (search by name). Desktop opens the website, Android the app or its Play Store page, iPhone the app or the website with a separate "Get the app" link. No offers are fetched, copied or shown in SKOOP.
+
 ## 10. Place page data needs
 
 - Header: name, area name, type, diet badges (empty flags show "Diet info not available"; Phase 5 adds "Know this? Suggest" via `place_suggestions`).

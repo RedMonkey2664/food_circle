@@ -30,6 +30,8 @@ import { handoffUrl } from '@/lib/handoff';
 import { placeTopDishes } from '@/lib/data/details';
 import { getPlaceExtras, getPlaceGallery } from '@/lib/data/placeMedia';
 import { PlaceAbout } from '@/components/place/PlaceAbout';
+import { BookTable } from '@/components/place/BookTable';
+import { canBookTable } from '@/lib/domain/bookTable';
 import { PlaceStreetPhoto } from '@/components/place/PlaceStreetPhoto';
 import { FirstPhotoNudge } from '@/components/place/FirstPhotoNudge';
 import { myWantToGoIds } from '@/lib/data/diary';
@@ -200,6 +202,10 @@ async function PlaceContent({
           >
             <span aria-hidden>🗺️</span> {copy.googleMaps.open} ↗
           </a>
+
+          {canBookTable({ ...place, source: extras.source }) ? (
+            <BookTable placeName={place.name} />
+          ) : null}
 
           {mine ? (
             <p className="bg-surface border-line mt-4 flex items-center justify-between gap-2 rounded-[var(--radius-button)] border px-3 py-2 text-sm">
