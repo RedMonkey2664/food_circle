@@ -1,9 +1,21 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/Button';
 import { createInvite } from '@/lib/actions/social';
 import { copy } from '@/lib/copy';
+
+// Loaded only when asked for: the QR library stays out of the page's first bundle.
+const QrStudio = dynamic(() => import('./QrStudio'), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-busy="true"
+      className="bg-line/60 mt-3 h-64 animate-pulse rounded-[var(--radius-card)]"
+    />
+  ),
+});
 
 type Props = {
   siteUrl: string;
@@ -24,6 +36,7 @@ export function InviteBlock({ siteUrl, existing, group }: Props) {
   const [link, setLink] = useState(existing ? inviteUrl(siteUrl, existing.code) : null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [pending, startTransition] = useTransition();
   const t = copy.invite;
 
@@ -83,6 +96,16 @@ export function InviteBlock({ siteUrl, existing, group }: Props) {
               {copied ? t.copied : t.copy}
             </Button>
           </div>
+          <Button
+            className="mt-2"
+            variant="secondary"
+            fullWidth
+            aria-expanded={showQr}
+            onClick={() => setShowQr((v) => !v)}
+          >
+            {showQr ? t.qr.hide : t.qr.show}
+          </Button>
+          {showQr ? <QrStudio link={link} /> : null}
           <p className="text-muted mt-2 text-xs">{t.limits}</p>
         </>
       ) : (

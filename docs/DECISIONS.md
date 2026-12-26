@@ -548,3 +548,10 @@ Deviations from the docs, assumptions, and new dependencies. Newest at the botto
 - Assumption to verify (rule 8): Mapillary's API terms allow showing images in a free app with attribution. The human was asked to confirm this when creating the token.
 - Places with no photos also get a "No photos yet / Add the first photo" card linking to the log flow, so real member photos replace the street view over time.
 - Rejected: stock food photos by cuisine (would present a stranger's plate as the place), the restaurant's own website preview image (copyright grey area), nearby Wikimedia geotagged photos (tested near Kyani & Co: only streets and statues).
+
+## 2026-12-25 Invite links as picture QR codes
+
+- Asked for by the human (reference: visualcodes.aleksandra.design). The technique (solid finder squares, small centre dot per module, picture showing through) is written here; none of that site's code or art is used.
+- "Show QR code" on the invite card (friends and groups). Art is a bundled sticker or the person's own photo, drawn on the device and never uploaded. Lazy-loaded.
+- New dependencies: qrcode-generator (MIT, small, no dependencies) to compute the code; jsqr (dev only) so tests can prove the pictures still scan.
+- No third-party skill installed: the registry's QR skills all had under 30 installs.
